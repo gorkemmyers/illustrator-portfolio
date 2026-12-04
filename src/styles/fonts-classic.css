@@ -1,0 +1,13 @@
+@import '@fontsource/playfair-display/400.css';
+@import '@fontsource/playfair-display/600.css';
+@import '@fontsource/playfair-display/700.css';
+@import '@fontsource/playfair-display/400-italic.css';
+
+:root {
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-display-weight: 700;
+  --font-tile: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-tile-weight: 600;
+  --font-italic: 'Playfair Display', Georgia, serif;
+  --font-body: Georgia, 'Times New Roman', serif;
+}

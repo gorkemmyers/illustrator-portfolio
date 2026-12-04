@@ -1,0 +1,381 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { getImage, Picture } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import {
+  getCategories,
+  getCategorySlug,
+  getProjectClient,
+  getProjectGallery,
+  getProjectLinks,
+  getProjectSlug,
+  getProjectYear,
+  getPublishedProjects,
+  slugifyTurkish,
+  type ProjectEntry,
+} from '../../lib/content';
+import { getAppearance, getProjectGapPx } from '../../lib/appearance';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const appearance = await getAppearance();
+  const projects = await getPublishedProjects(appearance.home.sort);
+  return projects.map((project, index) => ({
+    params: { slug: getProjectSlug(project) },
+    props: {
+      project,
+      prevProject: index > 0 ? projects[index - 1] : null,
+      nextProject: index < projects.length - 1 ? projects[index + 1] : null,
+    },
+  }));
+};
+
+interface Props {
+  project: ProjectEntry;
+  prevProject: ProjectEntry | null;
+  nextProject: ProjectEntry | null;
+}
+
+const { project, prevProject, nextProject } = Astro.props;
+const [{ Content }, categories, appearance] = await Promise.all([
+  render(project),
+  getCategories(),
+  getAppearance(),
+]);
+
+const projCatSlug = slugifyTurkish(project.data.category);
+const categoryEntry = categories.find((c) => getCategorySlug(c) === projCatSlug);
+const clientName = getProjectClient(project);
+const projectYear = getProjectYear(project);
+const externalLinks = getProjectLinks(project);
+const rawSlides = getProjectGallery(project);
+
+const projectAppearance = appearance.project;
+const galleryLayout = projectAppearance.galleryLayout;
+const galleryWidth = projectAppearance.galleryWidth;
+const galleryGapPx = getProjectGapPx(projectAppearance.galleryGap);
+const showPrevNext = projectAppearance.showPrevNext;
+
+// Generate crisp full-resolution lightbox URLs through astro:assets (capped at 2400px longest side)
+const slides = await Promise.all(
+  rawSlides.map(async (item) => {
+    const longest = Math.max(item.image.width, item.image.height);
+    const scale = longest > 2400 ? 2400 / longest : 1;
+    const full = await getImage({
+      src: item.image,
+      width: Math.round(item.image.width * scale),
+      height: Math.round(item.image.height * scale),
+      format: 'webp',
+      quality: 85,
+    });
+    return {
+      ...item,
+      ratio: (item.image.height / item.image.width).toFixed(5),
+      lightboxSrc: full.src,
+    };
+  })
+);
+
+const metaDescription = [
+  project.data.title,
+  clientName,
+  String(projectYear),
+  categoryEntry?.data.name,
+]
+  .filter(Boolean)
+  .join(' · ');
+---
+
+<BaseLayout
+  title={project.data.title}
+  description={metaDescription}
+  ogImage={project.data.cover}
+  ogType="article"
+>
+  <article class="project-page">
+    <header class="page-shell project-header">
+      <h1 class="page-title">{project.data.title}</h1>
+
+      <p class="project-meta">
+        {
+          clientName && (
+            <>
+              <span>{clientName}</span>
+              <span aria-hidden="true"> · </span>
+            </>
+          )
+        }
+        <span>{projectYear}</span>
+        {
+          categoryEntry && (
+            <>
+              <span aria-hidden="true"> · </span>
+              <a href={`/${getCategorySlug(categoryEntry)}`} class="text-link">
+                {categoryEntry.data.name}
+              </a>
+            </>
+          )
+        }
+      </p>
+
+      <div class="project-description prose">
+        <Content />
+      </div>
+
+      {
+        externalLinks.length > 0 && (
+          <p class="project-links">
+            {externalLinks.map((link, idx) => (
+              <>
+                {idx > 0 && <span class="link-sep" aria-hidden="true"> · </span>}
+                <a
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-link"
+                >
+                  {link.label}
+                </a>
+              </>
+            ))}
+          </p>
+        )
+      }
+    </header>
+
+    <section
+      class="project-gallery"
+      data-gallery-layout={galleryLayout}
+      data-gallery-width={galleryWidth}
+      data-gallery-gap-px={String(galleryGapPx)}
+      style={`--gallery-gap: ${galleryGapPx}px;`}
+      aria-label="Project artwork"
+    >
+      {
+        slides.map((slide, index) => (
+          <figure class="gallery-plate" data-ratio={slide.ratio}>
+            <button
+              type="button"
+              style={index === 0 ? `view-transition-name: p-${getProjectSlug(project)};` : undefined}
+              class="plate-trigger"
+              data-lightbox-trigger
+              data-lightbox-src={slide.lightboxSrc}
+              data-lightbox-alt={slide.alt}
+              data-lightbox-caption={slide.caption}
+              aria-label={`View full size: ${slide.alt}`}
+            >
+              <Picture
+                src={slide.image}
+                alt={slide.alt}
+                widths={[760, 1200, 1600]}
+                sizes={
+                  galleryLayout === 'two-col'
+                    ? '(max-width: 767px) calc(100vw - 40px), 50vw'
+                    : galleryLayout === 'masonry'
+                      ? '(max-width: 767px) 100vw, 33vw'
+                      : '(max-width: 1440px) calc(100vw - 40px), 1400px'
+                }
+                formats={['avif']}
+                fallbackFormat="webp"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                fetchpriority={index === 0 ? 'high' : undefined}
+                class="plate-img"
+              />
+            </button>
+            {slide.caption && <figcaption class="caption">{slide.caption}</figcaption>}
+          </figure>
+        ))
+      }
+    </section>
+
+    {
+      showPrevNext && (prevProject || nextProject) && (
+        <nav class="project-pager" aria-label="Project navigation">
+          <div class="pager-slot">
+            {prevProject && (
+              <a href={`/work/${getProjectSlug(prevProject)}`} class="pager-link">
+                ← {prevProject.data.title}
+              </a>
+            )}
+          </div>
+
+          <div class="pager-slot pager-slot--next">
+            {nextProject && (
+              <a href={`/work/${getProjectSlug(nextProject)}`} class="pager-link">
+                {nextProject.data.title} →
+              </a>
+            )}
+          </div>
+        </nav>
+      )
+    }
+  </article>
+
+  <Lightbox />
+</BaseLayout>
+
+<style>
+  .project-header {
+    padding-top: 20px;
+    padding-bottom: 36px;
+    max-width: 780px;
+  }
+
+  .project-meta {
+    margin: 12px 0 0;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--body);
+  }
+
+  .project-description {
+    margin-top: 18px;
+    max-width: 62ch;
+  }
+
+  .project-description:empty {
+    display: none;
+  }
+
+  .project-links {
+    margin: 14px 0 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+  }
+
+  .link-sep {
+    color: var(--body);
+  }
+
+  /* Default stacked layout: window width minus 20px each side, max 1400px, centered, 20px vertical gap */
+  .project-gallery {
+    width: 100%;
+    max-width: 1440px;
+    margin-inline: auto;
+    padding-inline: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--gallery-gap, 20px);
+  }
+
+  .project-gallery[data-gallery-width='full'] {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .project-gallery[data-gallery-width='medium'] {
+    max-width: 980px;
+  }
+
+  .gallery-plate {
+    margin: 0;
+    width: 100%;
+    max-width: 1400px;
+  }
+
+  .project-gallery[data-gallery-width='full'] .gallery-plate {
+    max-width: none;
+  }
+
+  /* Two-column grid layout */
+  .project-gallery[data-gallery-layout='two-col'] {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: var(--gallery-gap, 20px);
+  }
+
+  @media (min-width: 768px) {
+    .project-gallery[data-gallery-layout='two-col'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* Masonry layout (like home page, uncropped) */
+  .project-gallery[data-gallery-layout='masonry'] {
+    display: block;
+    column-count: 1;
+    column-gap: var(--gallery-gap, 20px);
+  }
+
+  @media (min-width: 640px) {
+    .project-gallery[data-gallery-layout='masonry'] {
+      column-count: 2;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .project-gallery[data-gallery-layout='masonry'] {
+      column-count: 3;
+    }
+  }
+
+  .project-gallery[data-gallery-layout='masonry'] .gallery-plate {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    margin-bottom: var(--gallery-gap, 20px);
+  }
+
+  .plate-trigger {
+    display: block;
+    width: 100%;
+    cursor: zoom-in;
+  }
+
+  .plate-trigger :global(picture) {
+    display: block;
+    width: 100%;
+  }
+
+  .plate-img {
+    display: block;
+    width: 100%;
+    height: auto;
+    transition: opacity 160ms ease;
+  }
+
+  .plate-trigger:hover .plate-img {
+    opacity: 0.94;
+  }
+
+  /* Prev / Next project navigation */
+  .project-pager {
+    width: 100%;
+    max-width: 1440px;
+    margin: 48px auto 12px;
+    padding-inline: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+  }
+
+  @media (min-width: 768px) {
+    .project-pager {
+      padding-inline: 35px;
+    }
+  }
+
+  .pager-slot--next {
+    text-align: right;
+  }
+
+  .pager-link {
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: 15px;
+    color: var(--ink);
+    line-height: 1.3;
+  }
+
+  .pager-link:hover {
+    opacity: 0.6;
+  }
+
+  :global(:root[data-has-accent='true']) .pager-link:hover {
+    color: var(--accent);
+    opacity: 1;
+  }
+</style>

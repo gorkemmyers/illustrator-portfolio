@@ -1,0 +1,229 @@
+---
+import { Picture } from 'astro:assets';
+import {
+  getProjectCoverAlt,
+  getProjectSlug,
+  isProjectFeatureLarge,
+  type ProjectEntry,
+} from '../lib/content';
+import type { GridAppearanceSettings } from '../lib/appearance';
+
+interface Props {
+  project: ProjectEntry;
+  eager?: boolean;
+  titlesMode?: GridAppearanceSettings['titles'];
+}
+
+const { project, eager = false, titlesMode = 'hover' } = Astro.props;
+const slug = getProjectSlug(project);
+const href = `/work/${slug}`;
+const altText = getProjectCoverAlt(project);
+const ratio = (project.data.cover.height / project.data.cover.width).toFixed(5);
+const wToH = project.data.cover.width / project.data.cover.height;
+const forceSpan2 = isProjectFeatureLarge(project);
+
+// Wider or force-spanned images span 2–3 columns on desktop, so request larger responsive widths
+const responsiveWidths = wToH >= 1.8 || forceSpan2 ? [720, 1200, 1800] : [480, 720, 1000];
+const sizesAttr =
+  wToH >= 3.2
+    ? '(max-width: 767px) 100vw, (max-width: 1023px) 100vw, 75vw'
+    : wToH >= 1.8 || forceSpan2
+      ? '(max-width: 767px) 100vw, (max-width: 1023px) 67vw, 50vw'
+      : '(max-width: 479px) 100vw, (max-width: 767px) 50vw, (max-width: 1023px) 33.33vw, 25vw';
+---
+
+<article
+  class="masonry-item"
+  data-ratio={ratio}
+  data-force-span2={forceSpan2 ? 'true' : undefined}
+  data-titles={titlesMode}
+>
+  <a
+    href={href}
+    class="tile-link"
+    aria-label={titlesMode === 'none' ? project.data.title : undefined}
+  >
+    <div class="tile-media" style={`view-transition-name: p-${slug};`}>
+      <Picture
+        src={project.data.cover}
+        alt={altText}
+        widths={responsiveWidths}
+        sizes={sizesAttr}
+        formats={['avif']}
+        fallbackFormat="webp"
+        quality={85}
+        loading={eager ? 'eager' : 'lazy'}
+        fetchpriority={eager ? 'high' : undefined}
+        class="tile-img"
+      />
+      {
+        titlesMode === 'hover' && (
+          <div class="tile-overlay">
+            <span class="tile-title">{project.data.title}</span>
+            <span class="tile-view" aria-hidden="true">— view —</span>
+          </div>
+        )
+      }
+    </div>
+    {
+      titlesMode === 'below' && (
+        <div class="tile-caption-bar">
+          <span class="tile-caption-title">{project.data.title}</span>
+        </div>
+      )
+    }
+  </a>
+</article>
+
+<style>
+  .masonry-item {
+    position: relative;
+    display: block;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--tile-bg);
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .tile-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--tile-bg);
+  }
+
+  .tile-media {
+    position: relative;
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    background-color: var(--tile-bg);
+  }
+
+  .tile-media :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Natural aspect ratio in no-JS fallback; exact packed box when Lego packer is active */
+  .tile-img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  :global(.lego-grid.is-packed) .tile-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Very tall comic strips crop from top in grid so they read top-down */
+  :global(.lego-grid.is-packed) .masonry-item[data-tall-capped='true'] .tile-img {
+    object-fit: cover;
+    object-position: top center;
+  }
+
+  /* Mode 1 (default): Desktop hover overlay + touch bottom bar */
+  .tile-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px;
+    background-color: rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transition: opacity 200ms ease;
+    pointer-events: none;
+  }
+
+  .tile-title {
+    font-family: var(--font-tile);
+    font-weight: var(--font-tile-weight);
+    font-size: 15px;
+    line-height: 1.3;
+    color: #ffffff;
+    text-transform: none;
+  }
+
+  .tile-view {
+    margin-top: 6px;
+    font-family: var(--font-italic);
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--overlay-view);
+  }
+
+  @media (hover: hover) {
+    .tile-link:hover .tile-overlay,
+    .tile-link:focus-visible .tile-overlay {
+      opacity: 1;
+    }
+  }
+
+  @media (hover: none) {
+    .tile-overlay {
+      top: auto;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      min-height: 40px;
+      padding: 10px 14px;
+      background-color: var(--mobile-tile-bar);
+      opacity: 1;
+      transition: none;
+    }
+
+    .tile-view {
+      display: none;
+    }
+  }
+
+  /* Mode 2: Always visible title below the image */
+  .tile-caption-bar {
+    flex: 0 0 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px;
+    background-color: var(--bg);
+    overflow: hidden;
+  }
+
+  .tile-caption-title {
+    font-family: var(--font-tile);
+    font-weight: var(--font-tile-weight);
+    font-size: 14px;
+    line-height: 1.25;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tile-link:hover .tile-caption-title {
+    opacity: 0.65;
+  }
+
+  :global(:root[data-has-accent='true']) .tile-link:hover .tile-caption-title {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  /* Mode 3: Images only (subtle hover opacity) */
+  .masonry-item[data-titles='none'] .tile-link:hover .tile-img {
+    opacity: 0.92;
+  }
+</style>

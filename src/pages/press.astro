@@ -1,0 +1,118 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, getPressData, getSiteSettings } from '../lib/content';
+
+const [settings, press] = await Promise.all([getSiteSettings(), getPressData()]);
+---
+
+<BaseLayout
+  title={press.title}
+  description={press.intro || press.title}
+  noindex={!settings.showPress}
+>
+  <section class="page-shell page-shell--narrow press-section">
+    {
+      settings.showPress ? (
+        <>
+          <header class="press-header">
+            <h1 class="page-title">{press.title}</h1>
+            {press.intro && <p class="page-intro">{press.intro}</p>}
+          </header>
+
+          {press.items.length > 0 ? (
+            <ul class="press-list">
+              {press.items.map((item) => (
+                <li class="press-item">
+                  <div class="press-meta">
+                    <span class="press-outlet">{item.outlet}</span>
+                    <span aria-hidden="true"> · </span>
+                    <time datetime={item.date.toISOString()}>{formatDate(item.date)}</time>
+                  </div>
+
+                  <h2 class="press-title">
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-link"
+                    >
+                      {item.title}
+                    </a>
+                  </h2>
+
+                  {item.quote && <blockquote class="press-quote">“{item.quote}”</blockquote>}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No press items listed yet.</p>
+          )}
+        </>
+      ) : (
+        <div class="section-hidden">
+          <h1 class="page-title">{settings.notFoundTitle || 'Page Not Found'}</h1>
+          <p class="page-intro">
+            {settings.notFoundMessage || 'This section is currently hidden.'}
+          </p>
+          <p class="hidden-back">
+            <a href="/" class="text-link">
+              ← {settings.notFoundLinkLabel || 'Back to Work'}
+            </a>
+          </p>
+        </div>
+      )
+    }
+  </section>
+</BaseLayout>
+
+<style>
+  .press-section {
+    padding-top: 8px;
+    padding-bottom: 56px;
+  }
+
+  .press-header {
+    margin-bottom: 36px;
+  }
+
+  .press-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .press-meta {
+    font-size: 13px;
+    color: var(--caption);
+  }
+
+  .press-outlet {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .press-title {
+    margin: 4px 0 0;
+    font-family: var(--font-body);
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  .press-quote {
+    margin: 8px 0 0;
+    padding-left: 14px;
+    border-left: 2px solid var(--ink);
+    font-style: italic;
+    font-size: 15px;
+    color: var(--body);
+  }
+
+  .hidden-back {
+    margin-top: 20px;
+  }
+</style>

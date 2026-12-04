@@ -1,0 +1,11 @@
+@import '@fontsource/ultra/400.css';
+@import '@fontsource/alfa-slab-one/400.css';
+
+:root {
+  --font-display: 'Ultra', Georgia, serif;
+  --font-display-weight: 400;
+  --font-tile: 'Alfa Slab One', Georgia, serif;
+  --font-tile-weight: 400;
+  --font-italic: Georgia, 'Times New Roman', serif;
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+}

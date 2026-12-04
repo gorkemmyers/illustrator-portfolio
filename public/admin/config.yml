@@ -1,0 +1,2633 @@
+backend:
+  name: github
+  repo: gorkemmyers/illustrator-portfolio
+  branch: main
+  base_url: https://sveltia-cms-auth.gorkemugurguler.workers.dev
+
+site_url: https://illustrator-portfolio-6f6.pages.dev
+display_url: https://illustrator-portfolio-6f6.pages.dev
+show_preview_links: true
+
+media_folder: src/assets/uploads
+public_folder: /src/assets/uploads
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true
+      transformations:
+        raster_image:
+          format: webp
+          quality: 85
+          width: 2400
+          height: 2400
+        svg:
+          optimize: true
+
+slug:
+  encoding: ascii
+  clean_accents: true
+  transliterate_locale: tr
+  sanitize_replacement: "-"
+
+# =============================================================================
+# SOL MENÜ SIRALAMASI
+# 1. Projeler  2. Kategoriler  3. Sayfalar  4. Görünüm  5. Site Bilgileri
+# (İsteğe bağlı bölümler: 6. Haberler  7. Basında)
+# =============================================================================
+collections:
+  # ---------------------------------------------------------------------------
+  # 1. PROJELER
+  # ---------------------------------------------------------------------------
+  - name: projects
+    editor:
+      preview: false
+    label: Projeler
+    label_singular: Proje
+    icon: palette
+    description: "Çizimlerini ve projelerini buradan ekle. Yeni proje için sağ üstteki 'Yeni' düğmesine tıkla; başlık, kategori ve görsellerini ekleyip 'Kaydet'e bas."
+    folder: src/content/projects
+    create: true
+    delete: true
+    slug: "{{title}}"
+    preview_path: "work/{{slug}}"
+    summary: "{{title}} — {{category}}"
+    sortable_fields:
+      fields: [createdAt, advanced.order, title, category]
+      default:
+        field: createdAt
+        direction: descending
+    view_groups:
+      - label: Kategori
+        field: category
+    fields:
+      - label: Başlık
+        name: title
+        widget: string
+        required: true
+        hint: Ana sayfadaki görselin üzerinde ve proje sayfasının en üstünde görünür.
+
+      - label: Kategori
+        name: category
+        widget: relation
+        collection: categories
+        search_fields: [name]
+        value_field: "{{slug}}"
+        display_fields: [name]
+        required: true
+        hint: Bu projenin üst menüdeki hangi bölümde listeleneceğini seç.
+
+      - label: Kapak Görseli
+        name: cover
+        widget: image
+        accept: "image/*,.tif,.tiff,.heic"
+        required: true
+        hint: Ana sayfadaki portfolyo ızgarasında görünen ana görsel. İstediğin boyut veya formatta yükleyebilirsin.
+
+      - label: Galeri Görselleri
+        name: gallery
+        widget: image
+        accept: "image/*,.tif,.tiff,.heic"
+        multiple: true
+        required: false
+        hint: Proje sayfasında görünen diğer çizimler. Birden fazla görseli tek seferde seçip yükleyebilir, sürükleyerek sırasını değiştirebilirsin.
+
+      - label: Açıklama
+        name: body
+        widget: markdown
+        required: false
+        hint: Proje sayfasında başlığın hemen altında görünen kısa yazı (isteğe bağlı).
+
+      - label: Gelişmiş (isteğe bağlı)
+        name: advanced
+        widget: object
+        collapsed: false
+        required: false
+        hint: Yıl, müşteri, dış link, sıralama, büyük gösterme veya gizleme gibi ek ayarlar.
+        fields:
+          - label: Yıl
+            name: year
+            widget: number
+            value_type: int
+            default: 2026
+            min: 1950
+            max: 2100
+            required: false
+            hint: Proje sayfasında başlığın altında görünür ve 'En yeni en üstte' sıralamasında kullanılır.
+
+          - label: Müşteri / Yayıncı
+            name: client
+            widget: string
+            required: false
+            hint: Proje sayfasında başlığın hemen altında yılın yanında görünür.
+
+          - label: Dış Linkler
+            name: links
+            widget: list
+            required: false
+            label_singular: Link
+            summary: "{{fields.label}}"
+            hint: Proje açıklamasının altında görünen satın alma veya okuma linkleri.
+            fields:
+              - label: Link Yazısı
+                name: label
+                widget: string
+                required: true
+                hint: "Sitede tıklanacak yazı (ör. Kitabı Satın Al)."
+              - label: Link
+                name: url
+                widget: string
+                required: true
+                hint: "https:// ile başlayan sayfa linki."
+
+          - label: Ana sayfada göster
+            name: featured
+            widget: boolean
+            default: true
+            required: false
+            hint: Açıksa proje ana sayfa ızgarasında görünür; kapatırsan sadece kendi kategori sayfasında kalır.
+
+          - label: Ana sayfada büyük göster
+            name: featureLarge
+            widget: boolean
+            default: false
+            required: false
+            hint: Açıksa bu proje ana sayfada ve kategoride 2 sütun genişliğinde öne çıkar.
+
+          - label: Sıralama
+            name: order
+            widget: number
+            value_type: int
+            default: 100
+            required: false
+            hint: "Görünüm'de 'Elle sıraladığım gibi' seçiliyse küçük sayı en üstte görünür (1 en başta, 100 normal)."
+
+          - label: Taslak (sitede gizli)
+            name: draft
+            widget: boolean
+            default: false
+            required: false
+            hint: Açıksa proje kaydedilir ama canlı siteden tamamen gizlenir.
+
+          - label: Görsel açıklaması (görme engelliler için)
+            name: coverAlt
+            widget: string
+            required: false
+            hint: Ekran okuyucular için kısa kapak açıklaması. Boş bırakırsan proje başlığı kullanılır.
+
+          - label: Galeri alt yazıları
+            name: galleryCaptions
+            widget: list
+            required: false
+            label_singular: Alt Yazı
+            summary: "{{fields.caption}}"
+            hint: Proje sayfasında galeri görsellerinin altında sırasıyla görünen kısa notlar.
+            fields:
+              - label: Alt Yazı
+                name: caption
+                widget: string
+                required: false
+
+      - label: Eklenme tarihi (otomatik)
+        name: createdAt
+        widget: datetime
+        auto_now: [create]
+        required: false
+        hint: "Proje ilk kaydedildiğinde otomatik dolar. Görünüm'de 'En yeni en üstte' seçiliyse en son eklenen proje en başta görünür."
+
+  # ---------------------------------------------------------------------------
+  # 2. KATEGORİLER
+  # ---------------------------------------------------------------------------
+  - name: categories
+    editor:
+      preview: false
+    label: Kategoriler
+    label_singular: Kategori
+    icon: category
+    description: "Projelerini grupla. Üst menüde görünür. Yeni kategori eklediğinde sayfa linki adından otomatik oluşturulur."
+    folder: src/content/categories
+    create: true
+    delete: true
+    slug: "{{name}}"
+    preview_path: "{{slug}}"
+    summary: "{{name}}"
+    sortable_fields:
+      fields: [order, name]
+      default:
+        field: order
+        direction: ascending
+    fields:
+      - label: Kategori Adı
+        name: name
+        widget: string
+        required: true
+        hint: Üst menüde ve kategori sayfasının en üstünde görünen isim.
+
+      - label: Açıklama
+        name: description
+        widget: text
+        required: false
+        hint: Kategori sayfasında başlığın hemen altında görünen kısa tanıtım yazısı (isteğe bağlı).
+
+      - label: Üst menüde göster
+        name: showInMenu
+        widget: boolean
+        default: true
+        hint: Açıksa bu kategori otomatik olarak sitenin üst menüsüne eklenir.
+
+      - label: Menü sırası
+        name: order
+        widget: number
+        value_type: int
+        default: 10
+        required: false
+        hint: Üst menüde soldan sağa sırasını belirler (küçük sayı daha solda görünür).
+
+  # ---------------------------------------------------------------------------
+  # 3. SAYFALAR
+  # ---------------------------------------------------------------------------
+  - name: pages
+    editor:
+      preview: false
+    label: Sayfalar
+    icon: description
+    description: "Hakkımda, Stüdyo, Müşteriler ve İletişim sayfalarının yazı ve görsellerini düzenle. Değişiklikler üst menüdeki About alt sayfalarında görünür."
+    files:
+      - name: bio
+        label: Hakkımda
+        icon: person
+        file: src/content/pages/bio.md
+        preview_path: "about/bio"
+        fields:
+          - label: Sayfa Başlığı
+            name: title
+            widget: string
+            required: true
+            hint: Tarayıcı sekmesinde ve sayfanın başlığında görünür.
+          - label: Portre Fotoğrafı
+            name: portrait
+            widget: image
+            accept: "image/*,.tif,.tiff,.heic"
+            required: false
+            hint: Hakkımda sayfasının sol tarafında görünen fotoğrafın.
+          - label: Fotoğraf alt yazısı
+            name: portraitCaption
+            widget: string
+            required: false
+            hint: Portre fotoğrafının hemen altında küçük harfle görünür.
+          - label: Görsel açıklaması (görme engelliler için)
+            name: portraitAlt
+            widget: string
+            required: false
+            hint: Ekran okuyucular için kısa fotoğraf açıklaması (isteğe bağlı).
+          - label: Biyografi Yazısı
+            name: body
+            widget: markdown
+            required: true
+            hint: Hakkımda sayfasının sağ sütununda görünen özgeçmiş ve yayın bilgilerin.
+
+          - label: "Düzen ayarları"
+            name: layout
+            widget: object
+            required: false
+            collapsed: true
+            hint: "Bu sayfanın görünümünü değiştir: görselin yeri ve boyutu, yazı ve başlık büyüklüğü."
+            fields:
+              - label: "Görsel nerede dursun?"
+                name: imagePosition
+                widget: select
+                required: false
+                default: "left"
+                hint: "Görsel yazının solunda, sağında, üstünde ya da altında durur. Telefonda her zaman yazının üstündedir."
+                options:
+                - { label: "Solda", value: "left" }
+                - { label: "Sağda", value: "right" }
+                - { label: "Üstte", value: "top" }
+                - { label: "Altta", value: "bottom" }
+              - label: "Görsel boyutu"
+                name: imageSize
+                widget: select
+                required: false
+                default: "medium"
+                hint: "Görselin sayfada ne kadar yer kaplayacağı. 'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Orta", value: "medium" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Tam genişlik", value: "full" }
+              - label: "Görsel ile yazının hizası"
+                name: verticalAlign
+                widget: select
+                required: false
+                default: "top"
+                hint: "Görsel yandayken yazı görselin üstüyle mi ortasıyla mı hizalansın."
+                options:
+                - { label: "Üstten hizalı", value: "top" }
+                - { label: "Ortadan hizalı", value: "center" }
+              - label: "Yazı boyutu"
+                name: textSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Bu sayfadaki metinlerin büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Başlık boyutu"
+                name: titleSize
+                widget: select
+                required: false
+                default: "hidden"
+                hint: "Sayfanın en üstündeki büyük başlık. 'Gizli' seçersen görünmez."
+                options:
+                - { label: "Gizli", value: "hidden" }
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+              - label: "Yazı hizası"
+                name: textAlign
+                widget: select
+                required: false
+                default: "left"
+                hint: "Metin sola yaslı mı ortalı mı olsun."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+          - label: "Ek bölümler (isteğe bağlı)"
+            name: blocks
+            widget: list
+            required: false
+            collapsed: true
+            label_singular: "Bölüm"
+            hint: "Sayfanın altına yeni bölümler ekle: yazı, görsel, galeri, başlık, boşluk ya da buton. Sürükleyerek sıralayabilirsin."
+            types:
+              - name: textImage
+                label: "Yazı + Görsel"
+                summary: "Yazı + Görsel: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel nerede dursun?"
+                    name: imagePosition
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Telefonda görsel her zaman yazının üstünde görünür."
+                    options:
+                    - { label: "Solda", value: "left" }
+                    - { label: "Sağda", value: "right" }
+                    - { label: "Üstte", value: "top" }
+                    - { label: "Altta", value: "bottom" }
+                  - label: "Görsel boyutu"
+                    name: imageSize
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Görsel ile yazının hizası"
+                    name: verticalAlign
+                    widget: select
+                    required: false
+                    default: "top"
+                    hint: "Görsel yandayken yazı nereden başlasın."
+                    options:
+                    - { label: "Üstten hizalı", value: "top" }
+                    - { label: "Ortadan hizalı", value: "center" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: text
+                label: "Sadece Yazı"
+                summary: "Yazı: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Yazı genişliği"
+                    name: width
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Satırların ne kadar uzun olacağı. Dar, okuması en kolay olandır."
+                    options:
+                    - { label: "Dar", value: "narrow" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Geniş (sayfa boyu)", value: "wide" }
+              - name: image
+                label: "Tek Görsel"
+                summary: "Görsel: {{caption}}"
+                fields:
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "large"
+                    hint: "Görselin sayfada ne kadar yer kaplayacağı."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Görselin yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "center"
+                    hint: "Sayfanın solunda, ortasında ya da sağında."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: gallery
+                label: "Görsel Galerisi"
+                summary: "Galeri"
+                fields:
+                  - { label: "Görseller", name: images, widget: image, multiple: true, accept: "image/*,.tif,.tiff,.heic", required: false, hint: "Birden fazla görseli aynı anda seçebilir, sürükleyerek sıralayabilirsin." }
+                  - label: "Yan yana kaç görsel?"
+                    name: columns
+                    widget: select
+                    required: false
+                    default: "3"
+                    hint: "Bilgisayarda bir satırda kaç görsel olsun. Telefonda en fazla 2."
+                    options:
+                    - { label: "1", value: "1" }
+                    - { label: "2", value: "2" }
+                    - { label: "3", value: "3" }
+                    - { label: "4", value: "4" }
+                    - { label: "5", value: "5" }
+                  - label: "Görseller arası boşluk"
+                    name: gap
+                    widget: select
+                    required: false
+                    default: "thin"
+                    hint: "Görsellerin arasındaki boşluk."
+                    options:
+                    - { label: "Yok", value: "none" }
+                    - { label: "İnce", value: "thin" }
+                    - { label: "Normal", value: "normal" }
+                  - label: "Görsel şekli"
+                    name: crop
+                    widget: select
+                    required: false
+                    default: "natural"
+                    hint: "'Kare' seçersen tüm görseller aynı boyda kare olur."
+                    options:
+                    - { label: "Olduğu gibi", value: "natural" }
+                    - { label: "Kare (kırpılır)", value: "square" }
+              - name: heading
+                label: "Başlık"
+                summary: "Başlık: {{text}}"
+                fields:
+                  - { label: "Başlık yazısı", name: text, widget: string, required: false }
+                  - label: "Başlık boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Başlığın büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Başlığın yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+              - name: spacer
+                label: "Boşluk / Çizgi"
+                summary: "Boşluk"
+                fields:
+                  - label: "Boşluk miktarı"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "Bölümler arasına ne kadar boşluk konsun."
+                    options:
+                    - { label: "Az", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Çok", value: "large" }
+                  - { label: "Ortasına ince çizgi koy", name: line, widget: boolean, default: false, required: false }
+              - name: button
+                label: "Buton / Link"
+                summary: "Buton: {{label}}"
+                fields:
+                  - { label: "Buton yazısı", name: label, widget: string, required: false }
+                  - { label: "Link", name: url, widget: string, required: false, hint: "Başka bir siteye link için https:// ile başla. Sitedeki bir sayfa için /about/contact gibi yaz." }
+                  - label: "Görünüm"
+                    name: style
+                    widget: select
+                    required: false
+                    default: "box"
+                    hint: "Butonun nasıl görüneceği."
+                    options:
+                    - { label: "Çerçeveli buton", value: "box" }
+                    - { label: "Altı çizili yazı", value: "link" }
+                  - label: "Yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+
+      - name: studio
+        label: Stüdyo
+        icon: brush
+        file: src/content/pages/studio.md
+        preview_path: "about/studio"
+        fields:
+          - label: Sayfa Başlığı
+            name: title
+            widget: string
+            required: true
+            hint: Stüdyo sayfasının en üstünde görünür.
+          - label: Stüdyo Yazısı
+            name: body
+            widget: markdown
+            required: true
+            hint: Stüdyo sayfasında fotoğrafların üstünde görünen metin.
+          - label: Stüdyo Fotoğrafları
+            name: images
+            widget: image
+            accept: "image/*,.tif,.tiff,.heic"
+            multiple: true
+            required: false
+            hint: Stüdyo sayfasında büyük ve alt alta görünen fotoğraflar. Birden fazla seçip sürükleyerek sıralayabilirsin.
+
+          - label: "Düzen ayarları"
+            name: layout
+            widget: object
+            required: false
+            collapsed: true
+            hint: "Bu sayfanın görünümünü değiştir: görselin yeri ve boyutu, yazı ve başlık büyüklüğü."
+            fields:
+              - label: "Fotoğraflar nerede dursun?"
+                name: imagePosition
+                widget: select
+                required: false
+                default: "bottom"
+                hint: "Görsel yazının solunda, sağında, üstünde ya da altında durur. Telefonda her zaman yazının üstündedir."
+                options:
+                - { label: "Solda", value: "left" }
+                - { label: "Sağda", value: "right" }
+                - { label: "Üstte", value: "top" }
+                - { label: "Altta", value: "bottom" }
+              - label: "Fotoğrafların boyutu"
+                name: imageSize
+                widget: select
+                required: false
+                default: "full"
+                hint: "Görselin sayfada ne kadar yer kaplayacağı. 'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Orta", value: "medium" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Tam genişlik", value: "full" }
+              - label: "Görsel ile yazının hizası"
+                name: verticalAlign
+                widget: select
+                required: false
+                default: "top"
+                hint: "Görsel yandayken yazı görselin üstüyle mi ortasıyla mı hizalansın."
+                options:
+                - { label: "Üstten hizalı", value: "top" }
+                - { label: "Ortadan hizalı", value: "center" }
+              - label: "Yazı boyutu"
+                name: textSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Bu sayfadaki metinlerin büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Başlık boyutu"
+                name: titleSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Sayfanın en üstündeki büyük başlık. 'Gizli' seçersen görünmez."
+                options:
+                - { label: "Gizli", value: "hidden" }
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+              - label: "Yazı hizası"
+                name: textAlign
+                widget: select
+                required: false
+                default: "left"
+                hint: "Metin sola yaslı mı ortalı mı olsun."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+          - label: "Fotoğraflar yan yana kaç tane?"
+            name: studioColumns
+            widget: select
+            required: false
+            default: "1"
+            hint: "Stüdyo fotoğrafları bilgisayarda kaç sütunda dizilsin."
+            options:
+            - { label: "1 (alt alta, büyük)", value: "1" }
+            - { label: "2", value: "2" }
+            - { label: "3", value: "3" }
+          - label: "Ek bölümler (isteğe bağlı)"
+            name: blocks
+            widget: list
+            required: false
+            collapsed: true
+            label_singular: "Bölüm"
+            hint: "Sayfanın altına yeni bölümler ekle: yazı, görsel, galeri, başlık, boşluk ya da buton. Sürükleyerek sıralayabilirsin."
+            types:
+              - name: textImage
+                label: "Yazı + Görsel"
+                summary: "Yazı + Görsel: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel nerede dursun?"
+                    name: imagePosition
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Telefonda görsel her zaman yazının üstünde görünür."
+                    options:
+                    - { label: "Solda", value: "left" }
+                    - { label: "Sağda", value: "right" }
+                    - { label: "Üstte", value: "top" }
+                    - { label: "Altta", value: "bottom" }
+                  - label: "Görsel boyutu"
+                    name: imageSize
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Görsel ile yazının hizası"
+                    name: verticalAlign
+                    widget: select
+                    required: false
+                    default: "top"
+                    hint: "Görsel yandayken yazı nereden başlasın."
+                    options:
+                    - { label: "Üstten hizalı", value: "top" }
+                    - { label: "Ortadan hizalı", value: "center" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: text
+                label: "Sadece Yazı"
+                summary: "Yazı: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Yazı genişliği"
+                    name: width
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Satırların ne kadar uzun olacağı. Dar, okuması en kolay olandır."
+                    options:
+                    - { label: "Dar", value: "narrow" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Geniş (sayfa boyu)", value: "wide" }
+              - name: image
+                label: "Tek Görsel"
+                summary: "Görsel: {{caption}}"
+                fields:
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "large"
+                    hint: "Görselin sayfada ne kadar yer kaplayacağı."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Görselin yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "center"
+                    hint: "Sayfanın solunda, ortasında ya da sağında."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: gallery
+                label: "Görsel Galerisi"
+                summary: "Galeri"
+                fields:
+                  - { label: "Görseller", name: images, widget: image, multiple: true, accept: "image/*,.tif,.tiff,.heic", required: false, hint: "Birden fazla görseli aynı anda seçebilir, sürükleyerek sıralayabilirsin." }
+                  - label: "Yan yana kaç görsel?"
+                    name: columns
+                    widget: select
+                    required: false
+                    default: "3"
+                    hint: "Bilgisayarda bir satırda kaç görsel olsun. Telefonda en fazla 2."
+                    options:
+                    - { label: "1", value: "1" }
+                    - { label: "2", value: "2" }
+                    - { label: "3", value: "3" }
+                    - { label: "4", value: "4" }
+                    - { label: "5", value: "5" }
+                  - label: "Görseller arası boşluk"
+                    name: gap
+                    widget: select
+                    required: false
+                    default: "thin"
+                    hint: "Görsellerin arasındaki boşluk."
+                    options:
+                    - { label: "Yok", value: "none" }
+                    - { label: "İnce", value: "thin" }
+                    - { label: "Normal", value: "normal" }
+                  - label: "Görsel şekli"
+                    name: crop
+                    widget: select
+                    required: false
+                    default: "natural"
+                    hint: "'Kare' seçersen tüm görseller aynı boyda kare olur."
+                    options:
+                    - { label: "Olduğu gibi", value: "natural" }
+                    - { label: "Kare (kırpılır)", value: "square" }
+              - name: heading
+                label: "Başlık"
+                summary: "Başlık: {{text}}"
+                fields:
+                  - { label: "Başlık yazısı", name: text, widget: string, required: false }
+                  - label: "Başlık boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Başlığın büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Başlığın yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+              - name: spacer
+                label: "Boşluk / Çizgi"
+                summary: "Boşluk"
+                fields:
+                  - label: "Boşluk miktarı"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "Bölümler arasına ne kadar boşluk konsun."
+                    options:
+                    - { label: "Az", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Çok", value: "large" }
+                  - { label: "Ortasına ince çizgi koy", name: line, widget: boolean, default: false, required: false }
+              - name: button
+                label: "Buton / Link"
+                summary: "Buton: {{label}}"
+                fields:
+                  - { label: "Buton yazısı", name: label, widget: string, required: false }
+                  - { label: "Link", name: url, widget: string, required: false, hint: "Başka bir siteye link için https:// ile başla. Sitedeki bir sayfa için /about/contact gibi yaz." }
+                  - label: "Görünüm"
+                    name: style
+                    widget: select
+                    required: false
+                    default: "box"
+                    hint: "Butonun nasıl görüneceği."
+                    options:
+                    - { label: "Çerçeveli buton", value: "box" }
+                    - { label: "Altı çizili yazı", value: "link" }
+                  - label: "Yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+
+      - name: clients
+        label: Müşteriler
+        icon: groups
+        file: src/content/pages/clients.md
+        preview_path: "about/clients"
+        fields:
+          - label: Sayfa Başlığı
+            name: title
+            widget: string
+            required: true
+            hint: Tarayıcı sekmesinde görünür.
+          - label: Giriş Yazısı
+            name: intro
+            widget: text
+            required: false
+            hint: Müşteriler sayfasında logoların üstünde görünen kısa yazı.
+          - label: Müşteri Listesi
+            name: clients
+            widget: list
+            label_singular: Müşteri
+            summary: "{{fields.name}}"
+            hint: Müşteriler sayfasındaki logo ızgarasında görünür. Sürükleyerek sırasını değiştirebilirsin.
+            fields:
+              - label: Müşteri Adı
+                name: name
+                widget: string
+                required: true
+                hint: Logo yüklemezsen metin olarak görünür.
+              - label: Logo Görseli
+                name: logo
+                widget: image
+                accept: "image/*,.tif,.tiff,.heic"
+                required: false
+                hint: Müşteri logosu (isteğe bağlı).
+              - label: Web Sitesi Linki
+                name: url
+                widget: string
+                required: false
+                hint: "Logoya tıklayınca açılacak link (https:// ile başlar, isteğe bağlı)."
+          - label: Ek Notlar
+            name: body
+            widget: markdown
+            required: false
+            hint: Logo listesinin altında görünen isteğe bağlı metin.
+
+          - label: "Düzen ayarları"
+            name: layout
+            widget: object
+            required: false
+            collapsed: true
+            hint: "Bu sayfanın görünümünü değiştir: görselin yeri ve boyutu, yazı ve başlık büyüklüğü."
+            fields:
+              - label: "Yazı boyutu"
+                name: textSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Bu sayfadaki metinlerin büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Başlık boyutu"
+                name: titleSize
+                widget: select
+                required: false
+                default: "hidden"
+                hint: "Sayfanın en üstündeki büyük başlık. 'Gizli' seçersen görünmez."
+                options:
+                - { label: "Gizli", value: "hidden" }
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+              - label: "Yazı hizası"
+                name: textAlign
+                widget: select
+                required: false
+                default: "left"
+                hint: "Metin sola yaslı mı ortalı mı olsun."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+          - label: "Logo boyutu"
+            name: logoSize
+            widget: select
+            required: false
+            default: "medium"
+            hint: "Müşteri logolarının büyüklüğü. Küçük seçilirse bir satıra daha çok logo sığar."
+            options:
+            - { label: "Küçük", value: "small" }
+            - { label: "Orta", value: "medium" }
+            - { label: "Büyük", value: "large" }
+          - label: "Ek bölümler (isteğe bağlı)"
+            name: blocks
+            widget: list
+            required: false
+            collapsed: true
+            label_singular: "Bölüm"
+            hint: "Sayfanın altına yeni bölümler ekle: yazı, görsel, galeri, başlık, boşluk ya da buton. Sürükleyerek sıralayabilirsin."
+            types:
+              - name: textImage
+                label: "Yazı + Görsel"
+                summary: "Yazı + Görsel: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel nerede dursun?"
+                    name: imagePosition
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Telefonda görsel her zaman yazının üstünde görünür."
+                    options:
+                    - { label: "Solda", value: "left" }
+                    - { label: "Sağda", value: "right" }
+                    - { label: "Üstte", value: "top" }
+                    - { label: "Altta", value: "bottom" }
+                  - label: "Görsel boyutu"
+                    name: imageSize
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Görsel ile yazının hizası"
+                    name: verticalAlign
+                    widget: select
+                    required: false
+                    default: "top"
+                    hint: "Görsel yandayken yazı nereden başlasın."
+                    options:
+                    - { label: "Üstten hizalı", value: "top" }
+                    - { label: "Ortadan hizalı", value: "center" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: text
+                label: "Sadece Yazı"
+                summary: "Yazı: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Yazı genişliği"
+                    name: width
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Satırların ne kadar uzun olacağı. Dar, okuması en kolay olandır."
+                    options:
+                    - { label: "Dar", value: "narrow" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Geniş (sayfa boyu)", value: "wide" }
+              - name: image
+                label: "Tek Görsel"
+                summary: "Görsel: {{caption}}"
+                fields:
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "large"
+                    hint: "Görselin sayfada ne kadar yer kaplayacağı."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Görselin yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "center"
+                    hint: "Sayfanın solunda, ortasında ya da sağında."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: gallery
+                label: "Görsel Galerisi"
+                summary: "Galeri"
+                fields:
+                  - { label: "Görseller", name: images, widget: image, multiple: true, accept: "image/*,.tif,.tiff,.heic", required: false, hint: "Birden fazla görseli aynı anda seçebilir, sürükleyerek sıralayabilirsin." }
+                  - label: "Yan yana kaç görsel?"
+                    name: columns
+                    widget: select
+                    required: false
+                    default: "3"
+                    hint: "Bilgisayarda bir satırda kaç görsel olsun. Telefonda en fazla 2."
+                    options:
+                    - { label: "1", value: "1" }
+                    - { label: "2", value: "2" }
+                    - { label: "3", value: "3" }
+                    - { label: "4", value: "4" }
+                    - { label: "5", value: "5" }
+                  - label: "Görseller arası boşluk"
+                    name: gap
+                    widget: select
+                    required: false
+                    default: "thin"
+                    hint: "Görsellerin arasındaki boşluk."
+                    options:
+                    - { label: "Yok", value: "none" }
+                    - { label: "İnce", value: "thin" }
+                    - { label: "Normal", value: "normal" }
+                  - label: "Görsel şekli"
+                    name: crop
+                    widget: select
+                    required: false
+                    default: "natural"
+                    hint: "'Kare' seçersen tüm görseller aynı boyda kare olur."
+                    options:
+                    - { label: "Olduğu gibi", value: "natural" }
+                    - { label: "Kare (kırpılır)", value: "square" }
+              - name: heading
+                label: "Başlık"
+                summary: "Başlık: {{text}}"
+                fields:
+                  - { label: "Başlık yazısı", name: text, widget: string, required: false }
+                  - label: "Başlık boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Başlığın büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Başlığın yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+              - name: spacer
+                label: "Boşluk / Çizgi"
+                summary: "Boşluk"
+                fields:
+                  - label: "Boşluk miktarı"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "Bölümler arasına ne kadar boşluk konsun."
+                    options:
+                    - { label: "Az", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Çok", value: "large" }
+                  - { label: "Ortasına ince çizgi koy", name: line, widget: boolean, default: false, required: false }
+              - name: button
+                label: "Buton / Link"
+                summary: "Buton: {{label}}"
+                fields:
+                  - { label: "Buton yazısı", name: label, widget: string, required: false }
+                  - { label: "Link", name: url, widget: string, required: false, hint: "Başka bir siteye link için https:// ile başla. Sitedeki bir sayfa için /about/contact gibi yaz." }
+                  - label: "Görünüm"
+                    name: style
+                    widget: select
+                    required: false
+                    default: "box"
+                    hint: "Butonun nasıl görüneceği."
+                    options:
+                    - { label: "Çerçeveli buton", value: "box" }
+                    - { label: "Altı çizili yazı", value: "link" }
+                  - label: "Yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+
+      - name: contact
+        label: İletişim
+        icon: mail
+        file: src/content/pages/contact.md
+        preview_path: "about/contact"
+        fields:
+          - label: Sayfa Başlığı
+            name: title
+            widget: string
+            required: true
+            hint: İletişim sayfasının üstündeki büyük başlık.
+          - label: Sayfa Görseli
+            name: image
+            widget: image
+            accept: "image/*,.tif,.tiff,.heic"
+            required: false
+            hint: İletişim sayfasının sol tarafında görünen çizim veya fotoğraf.
+          - label: Görsel alt yazısı
+            name: imageCaption
+            widget: string
+            required: false
+            hint: Görselin hemen altında küçük harfle görünür.
+          - label: Görsel açıklaması (görme engelliler için)
+            name: imageAlt
+            widget: string
+            required: false
+            hint: Ekran okuyucular için kısa görsel açıklaması (isteğe bağlı).
+          - label: Giriş Yazısı
+            name: intro
+            widget: text
+            required: false
+            hint: E-posta adresinin üstünde görünen kısa karşılama notu.
+          - label: E-posta Başlığı
+            name: emailLabel
+            widget: string
+            required: false
+            default: Direct Inquiries
+            hint: E-posta adresinin hemen üstündeki küçük başlık.
+          - label: E-posta Adresi
+            name: email
+            widget: string
+            required: true
+            hint: İletişim sayfasında tıklanabilir e-posta linki olarak görünür.
+          - label: Ajans Başlığı
+            name: agencyHeading
+            widget: string
+            required: false
+            default: Representation
+            hint: Ajans bilgilerinin üstündeki küçük başlık.
+          - label: Ajans / Temsilci Bilgileri
+            name: agency
+            widget: object
+            collapsed: true
+            required: false
+            hint: İletişim sayfasında ajans bilgilerini gösterir (yoksa boş bırakabilirsin).
+            fields:
+              - label: Ajans Adı
+                name: name
+                widget: string
+                required: false
+              - label: Ajans E-postası
+                name: email
+                widget: string
+                required: false
+              - label: Ajans Telefonu
+                name: phone
+                widget: string
+                required: false
+          - label: Sosyal Medya Başlığı
+            name: socialHeading
+            widget: string
+            required: false
+            default: Elsewhere
+            hint: İletişim sayfasındaki sosyal medya linklerinin üstündeki küçük başlık.
+          - label: İletişim Sayfası Sosyal Linkleri
+            name: socialLinks
+            widget: list
+            required: false
+            label_singular: Hesap
+            summary: "{{fields.label}}"
+            hint: Boş bırakırsan Site Bilgileri → Sosyal Medya bölümündeki hesapların otomatik görünür.
+            fields:
+              - label: Platform Adı
+                name: label
+                widget: string
+                required: true
+              - label: Profil Linki
+                name: url
+                widget: string
+                required: true
+          - label: Ek Notlar
+            name: body
+            widget: markdown
+            required: false
+            hint: İletişim bilgilerinin altında görünen isteğe bağlı yazı.
+
+          - label: "Düzen ayarları"
+            name: layout
+            widget: object
+            required: false
+            collapsed: true
+            hint: "Bu sayfanın görünümünü değiştir: görselin yeri ve boyutu, yazı ve başlık büyüklüğü."
+            fields:
+              - label: "Görsel nerede dursun?"
+                name: imagePosition
+                widget: select
+                required: false
+                default: "left"
+                hint: "Görsel yazının solunda, sağında, üstünde ya da altında durur. Telefonda her zaman yazının üstündedir."
+                options:
+                - { label: "Solda", value: "left" }
+                - { label: "Sağda", value: "right" }
+                - { label: "Üstte", value: "top" }
+                - { label: "Altta", value: "bottom" }
+              - label: "Görsel boyutu"
+                name: imageSize
+                widget: select
+                required: false
+                default: "medium"
+                hint: "Görselin sayfada ne kadar yer kaplayacağı. 'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Orta", value: "medium" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Tam genişlik", value: "full" }
+              - label: "Görsel ile yazının hizası"
+                name: verticalAlign
+                widget: select
+                required: false
+                default: "top"
+                hint: "Görsel yandayken yazı görselin üstüyle mi ortasıyla mı hizalansın."
+                options:
+                - { label: "Üstten hizalı", value: "top" }
+                - { label: "Ortadan hizalı", value: "center" }
+              - label: "Yazı boyutu"
+                name: textSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Bu sayfadaki metinlerin büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Başlık boyutu"
+                name: titleSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Sayfanın en üstündeki büyük başlık. 'Gizli' seçersen görünmez."
+                options:
+                - { label: "Gizli", value: "hidden" }
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+              - label: "Yazı hizası"
+                name: textAlign
+                widget: select
+                required: false
+                default: "left"
+                hint: "Metin sola yaslı mı ortalı mı olsun."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+          - label: "Ek bölümler (isteğe bağlı)"
+            name: blocks
+            widget: list
+            required: false
+            collapsed: true
+            label_singular: "Bölüm"
+            hint: "Sayfanın altına yeni bölümler ekle: yazı, görsel, galeri, başlık, boşluk ya da buton. Sürükleyerek sıralayabilirsin."
+            types:
+              - name: textImage
+                label: "Yazı + Görsel"
+                summary: "Yazı + Görsel: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel nerede dursun?"
+                    name: imagePosition
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Telefonda görsel her zaman yazının üstünde görünür."
+                    options:
+                    - { label: "Solda", value: "left" }
+                    - { label: "Sağda", value: "right" }
+                    - { label: "Üstte", value: "top" }
+                    - { label: "Altta", value: "bottom" }
+                  - label: "Görsel boyutu"
+                    name: imageSize
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Görsel ile yazının hizası"
+                    name: verticalAlign
+                    widget: select
+                    required: false
+                    default: "top"
+                    hint: "Görsel yandayken yazı nereden başlasın."
+                    options:
+                    - { label: "Üstten hizalı", value: "top" }
+                    - { label: "Ortadan hizalı", value: "center" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: text
+                label: "Sadece Yazı"
+                summary: "Yazı: {{heading}}"
+                fields:
+                  - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+                  - { label: "Yazı", name: text, widget: markdown, required: false }
+                  - label: "Yazı boyutu"
+                    name: textSize
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Bu bölümdeki yazının büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Yazı hizası"
+                    name: textAlign
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı ya da ortalı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                  - label: "Yazı genişliği"
+                    name: width
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Satırların ne kadar uzun olacağı. Dar, okuması en kolay olandır."
+                    options:
+                    - { label: "Dar", value: "narrow" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Geniş (sayfa boyu)", value: "wide" }
+              - name: image
+                label: "Tek Görsel"
+                summary: "Görsel: {{caption}}"
+                fields:
+                  - label: "Görsel"
+                    name: image
+                    widget: image
+                    accept: "image/*,.tif,.tiff,.heic"
+                    required: false
+                  - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+                  - label: "Görsel boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "large"
+                    hint: "Görselin sayfada ne kadar yer kaplayacağı."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Tam genişlik", value: "full" }
+                  - label: "Görselin yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "center"
+                    hint: "Sayfanın solunda, ortasında ya da sağında."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+                  - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+              - name: gallery
+                label: "Görsel Galerisi"
+                summary: "Galeri"
+                fields:
+                  - { label: "Görseller", name: images, widget: image, multiple: true, accept: "image/*,.tif,.tiff,.heic", required: false, hint: "Birden fazla görseli aynı anda seçebilir, sürükleyerek sıralayabilirsin." }
+                  - label: "Yan yana kaç görsel?"
+                    name: columns
+                    widget: select
+                    required: false
+                    default: "3"
+                    hint: "Bilgisayarda bir satırda kaç görsel olsun. Telefonda en fazla 2."
+                    options:
+                    - { label: "1", value: "1" }
+                    - { label: "2", value: "2" }
+                    - { label: "3", value: "3" }
+                    - { label: "4", value: "4" }
+                    - { label: "5", value: "5" }
+                  - label: "Görseller arası boşluk"
+                    name: gap
+                    widget: select
+                    required: false
+                    default: "thin"
+                    hint: "Görsellerin arasındaki boşluk."
+                    options:
+                    - { label: "Yok", value: "none" }
+                    - { label: "İnce", value: "thin" }
+                    - { label: "Normal", value: "normal" }
+                  - label: "Görsel şekli"
+                    name: crop
+                    widget: select
+                    required: false
+                    default: "natural"
+                    hint: "'Kare' seçersen tüm görseller aynı boyda kare olur."
+                    options:
+                    - { label: "Olduğu gibi", value: "natural" }
+                    - { label: "Kare (kırpılır)", value: "square" }
+              - name: heading
+                label: "Başlık"
+                summary: "Başlık: {{text}}"
+                fields:
+                  - { label: "Başlık yazısı", name: text, widget: string, required: false }
+                  - label: "Başlık boyutu"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "normal"
+                    hint: "Başlığın büyüklüğü."
+                    options:
+                    - { label: "Küçük", value: "small" }
+                    - { label: "Normal", value: "normal" }
+                    - { label: "Büyük", value: "large" }
+                    - { label: "Çok büyük", value: "xlarge" }
+                  - label: "Başlığın yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+              - name: spacer
+                label: "Boşluk / Çizgi"
+                summary: "Boşluk"
+                fields:
+                  - label: "Boşluk miktarı"
+                    name: size
+                    widget: select
+                    required: false
+                    default: "medium"
+                    hint: "Bölümler arasına ne kadar boşluk konsun."
+                    options:
+                    - { label: "Az", value: "small" }
+                    - { label: "Orta", value: "medium" }
+                    - { label: "Çok", value: "large" }
+                  - { label: "Ortasına ince çizgi koy", name: line, widget: boolean, default: false, required: false }
+              - name: button
+                label: "Buton / Link"
+                summary: "Buton: {{label}}"
+                fields:
+                  - { label: "Buton yazısı", name: label, widget: string, required: false }
+                  - { label: "Link", name: url, widget: string, required: false, hint: "Başka bir siteye link için https:// ile başla. Sitedeki bir sayfa için /about/contact gibi yaz." }
+                  - label: "Görünüm"
+                    name: style
+                    widget: select
+                    required: false
+                    default: "box"
+                    hint: "Butonun nasıl görüneceği."
+                    options:
+                    - { label: "Çerçeveli buton", value: "box" }
+                    - { label: "Altı çizili yazı", value: "link" }
+                  - label: "Yeri"
+                    name: align
+                    widget: select
+                    required: false
+                    default: "left"
+                    hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                    options:
+                    - { label: "Sola yaslı", value: "left" }
+                    - { label: "Ortalı", value: "center" }
+                    - { label: "Sağa yaslı", value: "right" }
+
+  # ---------------------------------------------------------------------------
+  # 3B. YENİ SAYFALAR (çizerin kendi oluşturduğu sayfalar)
+  # ---------------------------------------------------------------------------
+  - name: customPages
+    editor:
+      preview: false
+    label: Yeni Sayfalar
+    label_singular: Sayfa
+    icon: note_add
+    description: "Kendi sayfanı oluştur (örneğin Sergiler, Atölyeler, Mağaza). 'Yeni'ye bas, başlık yaz, alttan bölüm ekle. Örnek sayfa 'Exhibitions' taslak olarak duruyor; bakıp silebilirsin."
+    folder: src/content/custom-pages
+    preview_path: "{{slug}}"
+    create: true
+    delete: true
+    slug: "{{title}}"
+    summary: "{{title}}"
+    sortable_fields:
+      fields: [pageOptions.menuOrder, title]
+      default:
+        field: pageOptions.menuOrder
+        direction: ascending
+    fields:
+      - { label: "Sayfa başlığı", name: title, widget: string, required: true, hint: "Menüde ve sayfanın en üstünde görünür. Sayfanın adresi de bundan oluşur." }
+      - label: "Sayfa içeriği"
+        name: blocks
+        widget: list
+        required: false
+        collapsed: true
+        label_singular: "Bölüm"
+        hint: "Sayfayı bölüm bölüm kur: Yazı + Görsel, Galeri, Başlık, Boşluk, Buton... Sürükleyerek sıralayabilirsin."
+        types:
+          - name: textImage
+            label: "Yazı + Görsel"
+            summary: "Yazı + Görsel: {{heading}}"
+            fields:
+              - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+              - { label: "Yazı", name: text, widget: markdown, required: false }
+              - label: "Görsel"
+                name: image
+                widget: image
+                accept: "image/*,.tif,.tiff,.heic"
+                required: false
+              - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+              - label: "Görsel nerede dursun?"
+                name: imagePosition
+                widget: select
+                required: false
+                default: "left"
+                hint: "Telefonda görsel her zaman yazının üstünde görünür."
+                options:
+                - { label: "Solda", value: "left" }
+                - { label: "Sağda", value: "right" }
+                - { label: "Üstte", value: "top" }
+                - { label: "Altta", value: "bottom" }
+              - label: "Görsel boyutu"
+                name: imageSize
+                widget: select
+                required: false
+                default: "medium"
+                hint: "'Tam genişlik' seçilirse görsel yazının üstüne geçer."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Orta", value: "medium" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Tam genişlik", value: "full" }
+              - label: "Yazı boyutu"
+                name: textSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Bu bölümdeki yazının büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Yazı hizası"
+                name: textAlign
+                widget: select
+                required: false
+                default: "left"
+                hint: "Sola yaslı ya da ortalı."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+              - label: "Görsel ile yazının hizası"
+                name: verticalAlign
+                widget: select
+                required: false
+                default: "top"
+                hint: "Görsel yandayken yazı nereden başlasın."
+                options:
+                - { label: "Üstten hizalı", value: "top" }
+                - { label: "Ortadan hizalı", value: "center" }
+              - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+          - name: text
+            label: "Sadece Yazı"
+            summary: "Yazı: {{heading}}"
+            fields:
+              - { label: "Başlık (isteğe bağlı)", name: heading, widget: string, required: false }
+              - { label: "Yazı", name: text, widget: markdown, required: false }
+              - label: "Yazı boyutu"
+                name: textSize
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Bu bölümdeki yazının büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Yazı hizası"
+                name: textAlign
+                widget: select
+                required: false
+                default: "left"
+                hint: "Sola yaslı ya da ortalı."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+              - label: "Yazı genişliği"
+                name: width
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Satırların ne kadar uzun olacağı. Dar, okuması en kolay olandır."
+                options:
+                - { label: "Dar", value: "narrow" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Geniş (sayfa boyu)", value: "wide" }
+          - name: image
+            label: "Tek Görsel"
+            summary: "Görsel: {{caption}}"
+            fields:
+              - label: "Görsel"
+                name: image
+                widget: image
+                accept: "image/*,.tif,.tiff,.heic"
+                required: false
+              - { label: "Görsel alt yazısı", name: caption, widget: string, required: false }
+              - label: "Görsel boyutu"
+                name: size
+                widget: select
+                required: false
+                default: "large"
+                hint: "Görselin sayfada ne kadar yer kaplayacağı."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Orta", value: "medium" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Tam genişlik", value: "full" }
+              - label: "Görselin yeri"
+                name: align
+                widget: select
+                required: false
+                default: "center"
+                hint: "Sayfanın solunda, ortasında ya da sağında."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+                - { label: "Sağa yaslı", value: "right" }
+              - { label: "Görsel açıklaması (görme engelliler için)", name: alt, widget: string, required: false }
+          - name: gallery
+            label: "Görsel Galerisi"
+            summary: "Galeri"
+            fields:
+              - { label: "Görseller", name: images, widget: image, multiple: true, accept: "image/*,.tif,.tiff,.heic", required: false, hint: "Birden fazla görseli aynı anda seçebilir, sürükleyerek sıralayabilirsin." }
+              - label: "Yan yana kaç görsel?"
+                name: columns
+                widget: select
+                required: false
+                default: "3"
+                hint: "Bilgisayarda bir satırda kaç görsel olsun. Telefonda en fazla 2."
+                options:
+                - { label: "1", value: "1" }
+                - { label: "2", value: "2" }
+                - { label: "3", value: "3" }
+                - { label: "4", value: "4" }
+                - { label: "5", value: "5" }
+              - label: "Görseller arası boşluk"
+                name: gap
+                widget: select
+                required: false
+                default: "thin"
+                hint: "Görsellerin arasındaki boşluk."
+                options:
+                - { label: "Yok", value: "none" }
+                - { label: "İnce", value: "thin" }
+                - { label: "Normal", value: "normal" }
+              - label: "Görsel şekli"
+                name: crop
+                widget: select
+                required: false
+                default: "natural"
+                hint: "'Kare' seçersen tüm görseller aynı boyda kare olur."
+                options:
+                - { label: "Olduğu gibi", value: "natural" }
+                - { label: "Kare (kırpılır)", value: "square" }
+          - name: heading
+            label: "Başlık"
+            summary: "Başlık: {{text}}"
+            fields:
+              - { label: "Başlık yazısı", name: text, widget: string, required: false }
+              - label: "Başlık boyutu"
+                name: size
+                widget: select
+                required: false
+                default: "normal"
+                hint: "Başlığın büyüklüğü."
+                options:
+                - { label: "Küçük", value: "small" }
+                - { label: "Normal", value: "normal" }
+                - { label: "Büyük", value: "large" }
+                - { label: "Çok büyük", value: "xlarge" }
+              - label: "Başlığın yeri"
+                name: align
+                widget: select
+                required: false
+                default: "left"
+                hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+                - { label: "Sağa yaslı", value: "right" }
+          - name: spacer
+            label: "Boşluk / Çizgi"
+            summary: "Boşluk"
+            fields:
+              - label: "Boşluk miktarı"
+                name: size
+                widget: select
+                required: false
+                default: "medium"
+                hint: "Bölümler arasına ne kadar boşluk konsun."
+                options:
+                - { label: "Az", value: "small" }
+                - { label: "Orta", value: "medium" }
+                - { label: "Çok", value: "large" }
+              - { label: "Ortasına ince çizgi koy", name: line, widget: boolean, default: false, required: false }
+          - name: button
+            label: "Buton / Link"
+            summary: "Buton: {{label}}"
+            fields:
+              - { label: "Buton yazısı", name: label, widget: string, required: false }
+              - { label: "Link", name: url, widget: string, required: false, hint: "Başka bir siteye link için https:// ile başla. Sitedeki bir sayfa için /about/contact gibi yaz." }
+              - label: "Görünüm"
+                name: style
+                widget: select
+                required: false
+                default: "box"
+                hint: "Butonun nasıl görüneceği."
+                options:
+                - { label: "Çerçeveli buton", value: "box" }
+                - { label: "Altı çizili yazı", value: "link" }
+              - label: "Yeri"
+                name: align
+                widget: select
+                required: false
+                default: "left"
+                hint: "Sola yaslı, ortalı ya da sağa yaslı."
+                options:
+                - { label: "Sola yaslı", value: "left" }
+                - { label: "Ortalı", value: "center" }
+                - { label: "Sağa yaslı", value: "right" }
+      - { label: "Taslak (sitede gizli)", name: draft, widget: boolean, default: false, required: false, hint: "Açıksa sayfa kaydedilir ama sitede görünmez." }
+      - label: "Menü ve başlık ayarları"
+        name: pageOptions
+        widget: object
+        required: false
+        collapsed: true
+        hint: "Sayfa menüde nerede görünsün, başlık nasıl dursun."
+        fields:
+          - { label: "Üst menüde göster", name: showInMenu, widget: boolean, default: true, required: false }
+          - label: "Menüde nerede?"
+            name: menuPlacement
+            widget: select
+            required: false
+            default: "top"
+            hint: "Sayfa üst menüde kendi başına mı, About'un açılır listesinde mi görünsün."
+            options:
+            - { label: "Üst menüde ayrı başlık olarak", value: "top" }
+            - { label: "About menüsünün altında", value: "about" }
+          - { label: "Menü sırası", name: menuOrder, widget: number, value_type: int, default: 100, required: false, hint: "Küçük sayı menüde daha solda (ya da listede daha yukarıda) görünür." }
+          - { label: "Başlığı sayfada göster", name: showTitle, widget: boolean, default: true, required: false }
+          - label: "Başlık boyutu"
+            name: titleSize
+            widget: select
+            required: false
+            default: "normal"
+            hint: "Sayfanın en üstündeki başlığın büyüklüğü."
+            options:
+            - { label: "Küçük", value: "small" }
+            - { label: "Normal", value: "normal" }
+            - { label: "Büyük", value: "large" }
+          - { label: "Google'da görünen açıklama", name: description, widget: string, required: false, hint: "Arama sonuçlarında ve paylaşımlarda görünen kısa açıklama (isteğe bağlı)." }
+
+  # ---------------------------------------------------------------------------
+  # 4. GÖRÜNÜM
+  # ---------------------------------------------------------------------------
+  - name: appearance
+    editor:
+      preview: false
+    label: Görünüm
+    icon: tune
+    description: "Sitenin ızgara sıklığını, boşluklarını, yazı tipini ve renklerini buradan değiştir. Yayınla'ya bastıktan birkaç dakika sonra canlı site güncellenir."
+    files:
+      - name: theme
+        label: Görünüm Ayarları
+        icon: palette
+        file: src/data/appearance.yml
+        preview_path: ""
+        fields:
+          - label: Ana Sayfa
+            name: home
+            widget: object
+            collapsed: false
+            hint: Ana sayfadaki portfolyo ızgarasının görünümü.
+            fields:
+              - label: Görsel boyutu / sıklık
+                name: columns
+                widget: select
+                default: 4
+                options:
+                  - label: Çok büyük (2 sütun)
+                    value: 2
+                  - label: Büyük (3 sütun)
+                    value: 3
+                  - label: Normal (4 sütun)
+                    value: 4
+                  - label: Küçük (5 sütun)
+                    value: 5
+                  - label: Çok küçük (6 sütun)
+                    value: 6
+                hint: Masaüstünde yan yana kaç görsel görüneceğini belirler; tablet ve telefonda otomatik uyarlanır.
+
+              - label: Görseller arası boşluk
+                name: gap
+                widget: select
+                dropdown_threshold: 5
+                default: none
+                options:
+                  - label: Yok (bitişik)
+                    value: none
+                  - label: İnce
+                    value: thin
+                  - label: Normal
+                    value: normal
+                  - label: Geniş
+                    value: wide
+                hint: Ana sayfadaki görseller arasında ne kadar boşluk bırakılacağını seç.
+
+              - label: Kenar boşluğu
+                name: margin
+                widget: select
+                dropdown_threshold: 5
+                default: none
+                options:
+                  - label: Yok (ekranın kenarına kadar)
+                    value: none
+                  - label: Dar
+                    value: narrow
+                  - label: Geniş
+                    value: wide
+                hint: Ana sayfa ızgarasının ekranın sağ ve sol kenarlarına olan mesafesi.
+
+              - label: Proje başlıkları
+                name: titles
+                widget: select
+                dropdown_threshold: 5
+                default: hover
+                options:
+                  - label: Üstüne gelince göster
+                    value: hover
+                  - label: Her zaman görselin altında
+                    value: below
+                  - label: Hiç gösterme
+                    value: none
+                hint: Ana sayfadaki her projenin adının nasıl görüneceğini belirler.
+
+              - label: Alt kenarı düz bitir
+                name: flatBottom
+                widget: boolean
+                default: true
+                hint: Açıksa ana sayfa ızgarasının en alt kenarı tek bir düz çizgide biter.
+
+              - label: Geniş görseller birden fazla sütun kaplasın
+                name: wideSpan
+                widget: boolean
+                default: true
+                hint: Açıksa yatay panoramik görseller otomatik olarak 2 veya 3 sütun boyunca genişler.
+
+              - label: Sıralama
+                name: sort
+                widget: select
+                dropdown_threshold: 5
+                default: newest
+                options:
+                  - label: En yeni en üstte
+                    value: newest
+                  - label: Elle sıraladığım gibi
+                    value: manual
+                hint: Projelerin ana sayfada yıla göre mi yoksa proje içindeki sıralama numarasına göre mi dizileceğini seç.
+
+          - label: Kategori Sayfaları
+            name: category
+            widget: object
+            collapsed: true
+            hint: Comics, Illustration gibi kategori sayfalarının görünümü.
+            fields:
+              - label: Ana sayfayla aynı ayarları kullan
+                name: useHomeSettings
+                widget: boolean
+                default: true
+                hint: Açıksa kategori sayfaları ana sayfadaki ızgara ayarlarının aynısını kullanır.
+
+              - label: Kategori açıklamasını göster
+                name: showDescription
+                widget: boolean
+                default: true
+                hint: Açıksa kategori sayfasında başlığın altındaki kısa açıklama yazısı görünür.
+
+              - label: Kategorilere özel ızgara ayarları (yukarıdaki kapalıysa geçerli)
+                name: custom
+                widget: object
+                collapsed: false
+                required: false
+                hint: Sadece 'Ana sayfayla aynı ayarları kullan' seçeneğini kapattığında kategori sayfalarında kullanılır.
+                fields:
+                  - label: Görsel boyutu / sıklık
+                    name: columns
+                    widget: select
+                    default: 4
+                    options:
+                      - label: Çok büyük (2 sütun)
+                        value: 2
+                      - label: Büyük (3 sütun)
+                        value: 3
+                      - label: Normal (4 sütun)
+                        value: 4
+                      - label: Küçük (5 sütun)
+                        value: 5
+                      - label: Çok küçük (6 sütun)
+                        value: 6
+                    hint: Kategori sayfalarında masaüstünde yan yana kaç görsel görüneceği.
+                  - label: Görseller arası boşluk
+                    name: gap
+                    widget: select
+                    dropdown_threshold: 5
+                    default: none
+                    options:
+                      - label: Yok (bitişik)
+                        value: none
+                      - label: İnce
+                        value: thin
+                      - label: Normal
+                        value: normal
+                      - label: Geniş
+                        value: wide
+                    hint: Kategori ızgarasındaki görseller arası boşluk.
+                  - label: Kenar boşluğu
+                    name: margin
+                    widget: select
+                    dropdown_threshold: 5
+                    default: none
+                    options:
+                      - label: Yok (ekranın kenarına kadar)
+                        value: none
+                      - label: Dar
+                        value: narrow
+                      - label: Geniş
+                        value: wide
+                    hint: Kategori ızgarasının kenar boşluğu.
+                  - label: Proje başlıkları
+                    name: titles
+                    widget: select
+                    dropdown_threshold: 5
+                    default: hover
+                    options:
+                      - label: Üstüne gelince göster
+                        value: hover
+                      - label: Her zaman görselin altında
+                        value: below
+                      - label: Hiç gösterme
+                        value: none
+                    hint: Kategori sayfasındaki proje başlıklarının görünümü.
+                  - label: Alt kenarı düz bitir
+                    name: flatBottom
+                    widget: boolean
+                    default: true
+                    hint: Kategori ızgarasının alt kenarını düz hizalar.
+                  - label: Geniş görseller birden fazla sütun kaplasın
+                    name: wideSpan
+                    widget: boolean
+                    default: true
+                    hint: Geniş yatay görselleri kategori sayfasında da birden fazla sütuna yayar.
+                  - label: Sıralama
+                    name: sort
+                    widget: select
+                    dropdown_threshold: 5
+                    default: newest
+                    options:
+                      - label: En yeni en üstte
+                        value: newest
+                      - label: Elle sıraladığım gibi
+                        value: manual
+                    hint: Kategori sayfasındaki proje sırası.
+
+          - label: Proje Sayfası
+            name: project
+            widget: object
+            collapsed: true
+            hint: Bir projeye tıklandığında açılan detay sayfasındaki görsel düzeni.
+            fields:
+              - label: Görsel düzeni
+                name: galleryLayout
+                widget: select
+                dropdown_threshold: 5
+                default: stack
+                options:
+                  - label: Alt alta, büyük
+                    value: stack
+                  - label: İkili ızgara
+                    value: two-col
+                  - label: Ana sayfa gibi (masonry)
+                    value: masonry
+                hint: Proje sayfasındaki çizimlerin ekranda nasıl sıralanacağını seç.
+
+              - label: Görsel genişliği
+                name: galleryWidth
+                widget: select
+                dropdown_threshold: 5
+                default: wide
+                options:
+                  - label: Tam ekran
+                    value: full
+                  - label: Geniş
+                    value: wide
+                  - label: Orta
+                    value: medium
+                hint: Proje sayfasındaki görsel alanının yatay genişliğini belirler.
+
+              - label: Görseller arası boşluk
+                name: galleryGap
+                widget: select
+                dropdown_threshold: 5
+                default: thin
+                options:
+                  - label: Yok
+                    value: none
+                  - label: İnce
+                    value: thin
+                  - label: Normal
+                    value: normal
+                hint: Proje sayfasındaki çizimler arasındaki boşluk miktarı.
+
+              - label: Önceki / sonraki proje linkleri
+                name: showPrevNext
+                widget: boolean
+                default: true
+                hint: Açıksa proje sayfasının en altında önceki ve sonraki projeye geçiş linkleri görünür.
+
+          - label: Genel Görünüm
+            name: general
+            widget: object
+            collapsed: true
+            hint: Tüm sitede geçerli yazı tipi, renk, logo boyutu ve üst menü yerleşimi.
+            fields:
+              - label: Yazı tipi teması
+                name: fontTheme
+                widget: select
+                dropdown_threshold: 5
+                default: comic
+                options:
+                  - label: Çizgi roman (kalın, slab)
+                    value: comic
+                  - label: Klasik (serif)
+                    value: classic
+                  - label: Sade (modern)
+                    value: clean
+                hint: Tüm sitedeki başlık, menü ve gövde yazı tiplerini tek seferde değiştirir.
+
+              - label: Renk teması
+                name: colorTheme
+                widget: select
+                dropdown_threshold: 5
+                default: light
+                options:
+                  - label: Açık (beyaz zemin)
+                    value: light
+                  - label: Koyu (siyah zemin)
+                    value: dark
+                hint: Sitenin arka plan ve yazı renklerini açık veya koyu moda geçirir.
+
+              - label: Vurgu rengi
+                name: accentColor
+                widget: color
+                allowInput: false
+                enableAlpha: false
+                required: false
+                default: ""
+                hint: Menüde seçili sayfanın altındaki çizginin ve linklerin rengi. Boş bırakırsan açık temada siyah, koyu temada beyaz kullanılır.
+
+              - label: Logo boyutu
+                name: logoSize
+                widget: select
+                dropdown_threshold: 5
+                default: medium
+                options:
+                  - label: Küçük
+                    value: small
+                  - label: Orta
+                    value: medium
+                  - label: Büyük
+                    value: large
+                hint: Üstteki logonun veya sanatçı adının boyutunu değiştirir.
+
+              - label: Menü yerleşimi
+                name: menuLayout
+                widget: select
+                dropdown_threshold: 5
+                default: beside
+                options:
+                  - label: Logonun yanında
+                    value: beside
+                  - label: Ortada, logonun altında
+                    value: centered
+                  - label: Sağda
+                    value: right
+                hint: Masaüstünde üst menünün logoya göre nerede duracağını belirler.
+              - label: Animasyonlar
+                name: motion
+                widget: select
+                default: subtle
+                required: false
+                options:
+                  - label: Kapalı
+                    value: "off"
+                  - label: Sade (önerilen)
+                    value: subtle
+                  - label: Belirgin
+                    value: bold
+                hint: "Görsellerin sırayla belirmesi, görsele tıklayınca sayfaya akarak geçiş, ve üzerine gelince yakınlaşma. 'Kapalı' hepsini kapatır."
+
+  # ---------------------------------------------------------------------------
+  # 5. SİTE BİLGİLERİ
+  # ---------------------------------------------------------------------------
+  - name: settings
+    editor:
+      preview: false
+    label: Site Bilgileri
+    icon: settings
+    description: "Site adı, logo, üst menü, sosyal medya hesapları, alt bilgi ve paylaşım ayarlarını buradan güncelle."
+    files:
+      - name: genel
+        label: Site Adı ve Logo
+        icon: badge
+        file: src/data/settings/genel.yml
+        preview_path: ""
+        fields:
+          - label: Site Adı / Sanatçı Adı
+            name: siteTitle
+            widget: string
+            required: true
+            hint: Logo yüklemediysen sol üstte büyük harflerle görünür ve tarayıcı sekmesinde yer alır.
+          - label: Kısa Alt Başlık
+            name: tagline
+            widget: string
+            required: false
+            hint: Tarayıcı sekmesinde ve link paylaşıldığında site adının yanında görünür.
+          - label: Logo Görseli
+            name: logo
+            widget: image
+            accept: "image/*,.tif,.tiff,.heic"
+            required: false
+            hint: Sitenin üst kısmında görünen logon. Boş bırakırsan Site Adı yazı olarak görünür.
+          - label: Görsel açıklaması (görme engelliler için)
+            name: logoAlt
+            widget: string
+            required: false
+            hint: Logo için kısa açıklama (boş bırakırsan Site Adı kullanılır).
+          - label: Tarayıcı sekmesindeki küçük ikon
+            name: favicon
+            widget: image
+            accept: "image/*,.tif,.tiff,.heic"
+            required: false
+            hint: Tarayıcı sekmesinde site adının solunda görünen küçük kare simge.
+
+      - name: menu
+        label: Menü
+        icon: menu
+        file: src/data/settings/menu.yml
+        preview_path: ""
+        fields:
+          - label: Haberler bölümünü göster
+            name: showNews
+            widget: boolean
+            default: true
+            hint: Kapatırsan Haberler sayfası ve üst menüdeki bağlantısı siteden gizlenir.
+          - label: Basında bölümünü göster
+            name: showPress
+            widget: boolean
+            default: true
+            hint: Kapatırsan Basında sayfası ve üst menüdeki bağlantısı siteden gizlenir.
+          - label: Üst Menü Öğeleri
+            name: navigation
+            widget: list
+            label_singular: Menü Öğesi
+            summary: "{{fields.label}}"
+            hint: "Önemli: Kategoriler ('Üst menüde göster' açıksa) otomatik olarak ilk öğeden sonra menüye eklenir — buraya tekrar eklemene gerek yok."
+            fields:
+              - label: Menü Adı
+                name: label
+                widget: string
+                required: true
+                hint: Üst menüde görünen yazı.
+              - label: Link
+                name: url
+                widget: string
+                required: true
+                hint: "Site içi sayfa (ör. / veya /about/bio) ya da https:// ile başlayan dış link."
+              - label: Açılır Alt Menü
+                name: children
+                widget: list
+                required: false
+                label_singular: Alt Öğe
+                summary: "{{fields.label}}"
+                hint: Üstüne gelince açılan alt linkler (ör. About altında Bio, Studio, Clients, Contact).
+                fields:
+                  - label: Alt Menü Adı
+                    name: label
+                    widget: string
+                    required: true
+                  - label: Link
+                    name: url
+                    widget: string
+                    required: true
+          - label: Haberler Sayfası Başlığı
+            name: newsTitle
+            widget: string
+            required: false
+            default: News
+            hint: Haberler sayfası açıksa en üstte görünen başlık.
+          - label: Haberler Sayfası Giriş Yazısı
+            name: newsIntro
+            widget: text
+            required: false
+            hint: Haberler sayfasında başlığın hemen altında görünen kısa açıklama.
+
+      - name: sosyal
+        label: Sosyal Medya
+        icon: share
+        file: src/data/settings/sosyal.yml
+        preview_path: ""
+        fields:
+          - label: Sosyal Medya Hesapları
+            name: socialLinks
+            widget: list
+            required: false
+            label_singular: Hesap
+            summary: "{{fields.label}}"
+            hint: Her sayfanın en altında simge olarak görünür. Instagram, Bluesky, X, Tumblr, YouTube, Behance ve LinkedIn için otomatik simge çıkar.
+            fields:
+              - label: Platform Adı
+                name: label
+                widget: string
+                required: true
+                hint: "Örnek: Instagram, Bluesky, X, Tumblr."
+              - label: Profil Linki
+                name: url
+                widget: string
+                required: true
+                hint: "https:// ile başlayan profil linkin."
+
+      - name: alt_bilgi
+        label: Alt Bilgi
+        icon: horizontal_rule
+        file: src/data/settings/alt-bilgi.yml
+        preview_path: ""
+        fields:
+          - label: Alt Bilgi Satırı
+            name: footerText
+            widget: string
+            required: false
+            hint: Her sayfanın en altında ortalanmış olarak görünen tek satır yazı (ör. ajans veya telif notu).
+
+      - name: seo
+        label: Google ve Paylaşım
+        icon: search
+        file: src/data/settings/seo.yml
+        preview_path: ""
+        fields:
+          - label: Google'da görünen açıklama
+            name: defaultSeoDescription
+            widget: text
+            required: false
+            hint: Google arama sonuçlarında ve sitenin linki WhatsApp/sosyal medyada paylaşıldığında çıkan kısa özet.
+          - label: Sosyal medyada paylaşılınca çıkan görsel
+            name: defaultOgImage
+            widget: image
+            accept: "image/*,.tif,.tiff,.heic"
+            required: false
+            hint: Ana sayfanın linki paylaşıldığında görünen önizleme görseli. Proje sayfaları kendi kapağını kullanır.
+          - label: Sayfa bulunamadı başlığı
+            name: notFoundTitle
+            widget: string
+            required: false
+            default: Page Not Found
+            hint: Yanlış bir linke girildiğinde görünen başlık.
+          - label: Sayfa bulunamadı açıklaması
+            name: notFoundMessage
+            widget: text
+            required: false
+            default: The page you are looking for has moved or does not exist.
+            hint: Yanlış bir linke girildiğinde başlığın altında görünen kısa mesaj.
+          - label: Ana sayfaya dönüş yazısı
+            name: notFoundLinkLabel
+            widget: string
+            required: false
+            default: Back to Work
+            hint: Hata sayfasından ana sayfaya dönen linkin yazısı.
+
+  - divider: true
+
+  # ---------------------------------------------------------------------------
+  # 6. HABERLER (İsteğe bağlı bölüm)
+  # ---------------------------------------------------------------------------
+  - name: news
+    editor:
+      preview: false
+    label: Haberler
+    label_singular: Haber
+    icon: newspaper
+    description: "İsteğe bağlı bölüm. Sergi, kitap çıkışı ve duyurularını buradan paylaşabilirsin (Site Bilgileri → Menü'den açıp kapatabilirsin)."
+    folder: src/content/news
+    create: true
+    delete: true
+    slug: "{{year}}-{{month}}-{{day}}-{{title}}"
+    preview_path: "news/{{slug}}"
+    summary: "{{title}} ({{date}})"
+    sortable_fields:
+      fields: [date, title]
+      default:
+        field: date
+        direction: descending
+    fields:
+      - label: Başlık
+        name: title
+        widget: string
+        required: true
+        hint: Haberler listesinde ve duyuru sayfasının en üstünde görünür.
+      - label: Yayın Tarihi
+        name: date
+        widget: datetime
+        date_format: "YYYY-MM-DD"
+        time_format: false
+        format: "YYYY-MM-DD"
+        required: true
+        hint: En yeni haberler listede en üstte görünür.
+      - label: Kapak Görseli
+        name: cover
+        widget: image
+        accept: "image/*,.tif,.tiff,.heic"
+        required: false
+        hint: Duyuru yazısının üstünde görünen görsel (isteğe bağlı).
+      - label: Görsel açıklaması (görme engelliler için)
+        name: coverAlt
+        widget: string
+        required: false
+        hint: Ekran okuyucular için kısa görsel açıklaması (isteğe bağlı).
+      - label: Haber Metni
+        name: body
+        widget: markdown
+        required: true
+        hint: Duyuru sayfasının ana metni.
+      - label: Taslak (sitede gizli)
+        name: draft
+        widget: boolean
+        default: false
+        hint: Açıksa duyuru kaydedilir ama canlı sitede görünmez.
+
+  # ---------------------------------------------------------------------------
+  # 7. BASINDA (İsteğe bağlı bölüm)
+  # ---------------------------------------------------------------------------
+  - name: press
+    editor:
+      preview: false
+    label: Basında
+    icon: article
+    description: "İsteğe bağlı bölüm. Röportaj ve basın haberlerini buradan listeleyebilirsin (Site Bilgileri → Menü'den açıp kapatabilirsin)."
+    files:
+      - name: press_list
+        label: Basında & Röportajlar
+        icon: article
+        file: src/data/press.yml
+        preview_path: "press"
+        fields:
+          - label: Sayfa Başlığı
+            name: title
+            widget: string
+            required: true
+            default: Press
+            hint: Basında sayfasının en üstünde görünen başlık.
+          - label: Giriş Yazısı
+            name: intro
+            widget: text
+            required: false
+            hint: Basın listesinin üstünde görünen kısa açıklama.
+          - label: Basın Kayıtları
+            name: items
+            widget: list
+            label_singular: Basın Kaydı
+            summary: "{{fields.outlet}} — {{fields.title}}"
+            hint: Eklediğin kayıtlar en yeni tarihli olan en üstte olacak şekilde otomatik sıralanır.
+            fields:
+              - label: Yayın / Dergi Adı
+                name: outlet
+                widget: string
+                required: true
+                hint: Kayıt başlığının yanında görünen dergi veya site adı.
+              - label: Yazı Başlığı
+                name: title
+                widget: string
+                required: true
+                hint: Basında sayfasında tıklanabilir başlık olarak görünür.
+              - label: Yazı Linki
+                name: url
+                widget: string
+                required: true
+                hint: "https:// ile başlayan röportaj veya haber linki."
+              - label: Tarih
+                name: date
+                widget: datetime
+                date_format: "YYYY-MM-DD"
+                time_format: false
+                format: "YYYY-MM-DD"
+                required: true
+                hint: Listede sıralama için kullanılır.
+              - label: Kısa Alıntı
+                name: quote
+                widget: text
+                required: false
+                hint: Başlığın altında italik olarak görünen kısa alıntı (isteğe bağlı).

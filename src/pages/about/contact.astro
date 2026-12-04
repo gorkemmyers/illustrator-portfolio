@@ -1,0 +1,184 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../../lib/content';
+import MediaText from '../../components/blocks/MediaText.astro';
+import PageBlocks from '../../components/blocks/PageBlocks.astro';
+
+const [entry, settings] = await Promise.all([getEntry('pages', 'contact'), getSiteSettings()]);
+if (!entry) throw new Error('Missing src/content/pages/contact.md');
+const { Content } = await render(entry);
+
+const socials =
+  entry.data.socialLinks.length > 0 ? entry.data.socialLinks : settings.socialLinks;
+const layout = entry.data.layout;
+const hasAgency =
+  entry.data.agency &&
+  (entry.data.agency.name || entry.data.agency.email || entry.data.agency.phone);
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.intro || entry.data.title}>
+  <section class="page-shell page-shell--wide contact-section">
+    <h1 class:list={['page-title', 'contact-heading', `title-size-${layout.titleSize}`, { 'sr-only': layout.titleSize === 'hidden' }]}>{entry.data.title}</h1>
+
+    <MediaText
+      image={entry.data.image}
+      alt={entry.data.imageAlt || entry.data.title}
+      caption={entry.data.imageCaption}
+      imagePosition={layout.imagePosition}
+      imageSize={layout.imageSize}
+      verticalAlign={layout.verticalAlign}
+      textAlign={layout.textAlign}
+      textSize={layout.textSize}
+      eager
+    >
+      <div class="contact-details">
+        {entry.data.intro && <p class="contact-intro">{entry.data.intro}</p>}
+
+        {
+          entry.data.email && (
+            <div class="contact-block">
+              <h2 class="contact-label">{entry.data.emailLabel || 'Direct Inquiries'}</h2>
+              <p class="contact-value">
+                <a href={`mailto:${entry.data.email}`} class="text-link">
+                  {entry.data.email}
+                </a>
+              </p>
+            </div>
+          )
+        }
+
+        {
+          hasAgency && entry.data.agency && (
+            <div class="contact-block">
+              <h2 class="contact-label">{entry.data.agencyHeading || 'Representation'}</h2>
+              {entry.data.agency.name && <p class="contact-value">{entry.data.agency.name}</p>}
+              {entry.data.agency.email && (
+                <p class="contact-sub">
+                  <a href={`mailto:${entry.data.agency.email}`} class="text-link">
+                    {entry.data.agency.email}
+                  </a>
+                </p>
+              )}
+              {entry.data.agency.phone && (
+                <p class="contact-sub">
+                  <a
+                    href={`tel:${entry.data.agency.phone.replace(/[^+\d]/g, '')}`}
+                    class="text-link"
+                  >
+                    {entry.data.agency.phone}
+                  </a>
+                </p>
+              )}
+            </div>
+          )
+        }
+
+        {
+          socials.length > 0 && (
+            <div class="contact-block">
+              <h2 class="contact-label">{entry.data.socialHeading || 'Elsewhere'}</h2>
+              <ul class="contact-socials">
+                {socials.map((s) => (
+                  <li>
+                    <a
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="text-link"
+                    >
+                      {s.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+
+        <div class="prose contact-notes">
+          <Content />
+        </div>
+      </div>
+    </MediaText>
+
+    <PageBlocks blocks={entry.data.blocks} fallbackAlt={entry.data.title} />
+  </section>
+</BaseLayout>
+
+<style>
+  .contact-section {
+    padding-top: 24px;
+    padding-bottom: 56px;
+  }
+
+  .contact-heading {
+    margin-bottom: 24px;
+  }
+
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .contact-grid--two-col {
+      grid-template-columns: 46% 1fr;
+      gap: 48px;
+    }
+  }
+
+  .contact-figure {
+    margin: 0;
+  }
+
+  .contact-img {
+    width: 100%;
+    height: auto;
+  }
+
+  .contact-details {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    max-width: 52ch;
+  }
+
+  .contact-intro {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--body);
+  }
+
+  .contact-label {
+    margin: 0 0 4px;
+    font-family: var(--font-body);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .contact-value,
+  .contact-sub {
+    margin: 0 0 4px;
+    font-size: 15px;
+    color: var(--body);
+  }
+
+  .contact-socials {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    font-size: 15px;
+  }
+
+  .contact-notes:empty {
+    display: none;
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+import '../styles/global.css';
+import comicFontsUrl from '../styles/fonts-comic.css?url';
+import classicFontsUrl from '../styles/fonts-classic.css?url';
+import cleanFontsUrl from '../styles/fonts-clean.css?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { getCategories, getCustomPages, getSiteSettings } from '../lib/content';
+import { getAppearance, normalizeAccentColor } from '../lib/appearance';
+
+interface Props {
+  title?: string;
+  description?: string;
+  ogImage?: ImageMetadata;
+  ogType?: 'website' | 'article';
+  noindex?: boolean;
+}
+
+const { title, description, ogImage, ogType = 'website', noindex = false } = Astro.props;
+
+const [settings, categories, appearance, customPages] = await Promise.all([
+  getSiteSettings(),
+  getCategories(),
+  getAppearance(),
+  getCustomPages(),
+]);
+
+const fontCssByTheme = {
+  comic: comicFontsUrl,
+  classic: classicFontsUrl,
+  clean: cleanFontsUrl,
+} as const;
+const activeFontCssUrl = fontCssByTheme[appearance.general.fontTheme] ?? comicFontsUrl;
+const accentColor = normalizeAccentColor(appearance.general.accentColor);
+const isDark = appearance.general.colorTheme === 'dark';
+const motion = appearance.general.motion ?? 'subtle';
+
+const pageTitle = title
+  ? `${title} — ${settings.siteTitle}`
+  : settings.tagline
+    ? `${settings.siteTitle} — ${settings.tagline}`
+    : settings.siteTitle;
+
+const metaDescription = description || settings.defaultSeoDescription || settings.siteTitle;
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).toString();
+
+const rawOg = ogImage ?? settings.defaultOgImage;
+let ogImageUrl: string | undefined;
+if (rawOg) {
+  const optimizedOg = await getImage({ src: rawOg, width: 1200, format: 'webp' });
+  ogImageUrl = new URL(optimizedOg.src, Astro.site ?? Astro.url.origin).toString();
+}
+
+let faviconHref = '/favicon.svg';
+let faviconType = 'image/svg+xml';
+if (settings.favicon) {
+  const optimizedFavicon = await getImage({
+    src: settings.favicon,
+    width: 64,
+    height: 64,
+    format: 'png',
+  });
+  faviconHref = optimizedFavicon.src;
+  faviconType = 'image/png';
+}
+---
+
+<!doctype html>
+<html
+  lang="en"
+  data-theme={appearance.general.colorTheme}
+  data-font={appearance.general.fontTheme}
+  data-motion={motion}
+  data-has-accent={accentColor ? 'true' : undefined}
+  style={accentColor ? `--accent: ${accentColor};` : undefined}
+>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={metaDescription} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type={faviconType} href={faviconHref} />
+    <link rel="stylesheet" href={activeFontCssUrl} />
+    {motion !== 'off' && <style is:inline set:html={'@view-transition { navigation: auto; }'} />}
+    <meta name="theme-color" content={isDark ? '#0e0e0e' : '#ffffff'} />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content={settings.siteTitle} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={metaDescription} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={metaDescription} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <Header settings={settings} categories={categories} customPages={customPages} appearance={appearance} />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer settings={settings} />
+  </body>
+</html>

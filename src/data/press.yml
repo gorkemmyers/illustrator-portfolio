@@ -1,0 +1,13 @@
+title: Press
+intro: "Interviews, reviews, and features."
+items:
+  - outlet: Publication Name
+    title: "Article title goes here"
+    url: https://example.com/
+    date: "2026-08-18"
+    quote: ""
+  - outlet: Publication Name
+    title: "Article title goes here"
+    url: https://example.com/
+    date: "2025-11-22"
+    quote: ""

@@ -1,0 +1,25 @@
+showNews: true
+showPress: true
+newsTitle: News
+newsIntro: "News, releases, and upcoming events."
+navigation:
+  - label: Work
+    url: /
+    children: []
+  - label: News
+    url: /news
+    children: []
+  - label: Press
+    url: /press
+    children: []
+  - label: About
+    url: /about/bio
+    children:
+      - label: Bio
+        url: /about/bio
+      - label: Studio
+        url: /about/studio
+      - label: Clients
+        url: /about/clients
+      - label: Contact
+        url: /about/contact

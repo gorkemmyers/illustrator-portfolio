@@ -1,0 +1,223 @@
+---
+import type { ProjectEntry } from '../lib/content';
+import {
+  DEFAULT_GRID_SETTINGS,
+  getGridGapPx,
+  getGridMarginCss,
+  getResponsiveColumnMap,
+  type GridAppearanceSettings,
+} from '../lib/appearance';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  projects: ProjectEntry[];
+  grid?: GridAppearanceSettings;
+}
+
+const { projects, grid = DEFAULT_GRID_SETTINGS } = Astro.props;
+const gapPx = getGridGapPx(grid.gap);
+const marginCss = getGridMarginCss(grid.margin);
+const [colsDesktop, colsTablet, colsSmall, colsPhone] = getResponsiveColumnMap(grid.columns);
+---
+
+{
+  projects.length > 0 ? (
+    <div class="lego-grid-outer" style={`--grid-margin: ${marginCss}; --grid-gap: ${gapPx}px;`}>
+      <div
+        class="lego-grid"
+        data-lego-grid
+        data-desktop-cols={String(grid.columns)}
+        data-gap-px={String(gapPx)}
+        data-flat-bottom={grid.flatBottom ? 'true' : 'false'}
+        data-wide-span={grid.wideSpan ? 'true' : 'false'}
+        data-titles={grid.titles}
+        style={`--cols-phone: ${colsPhone}; --cols-small: ${colsSmall}; --cols-tablet: ${colsTablet}; --cols-desktop: ${colsDesktop};`}
+      >
+        {projects.map((project, index) => (
+          <ProjectCard project={project} eager={index < 4} titlesMode={grid.titles} />
+        ))}
+      </div>
+    </div>
+  ) : (
+    <div class="page-shell empty-state">
+      <p>No projects published in this category yet.</p>
+    </div>
+  )
+}
+
+<style>
+  .lego-grid-outer {
+    width: 100%;
+    padding-inline: var(--grid-margin, 0px);
+    background-color: var(--bg);
+  }
+
+  /* Full viewport width (or framed by --grid-margin), CSS columns no-JS fallback */
+  .lego-grid {
+    position: relative;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    column-count: var(--cols-phone, 1);
+    column-gap: var(--grid-gap, 0px);
+    font-size: 0;
+  }
+
+  @media (min-width: 480px) {
+    .lego-grid {
+      column-count: var(--cols-small, 2);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .lego-grid {
+      column-count: var(--cols-tablet, 3);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .lego-grid {
+      column-count: var(--cols-desktop, 4);
+    }
+  }
+
+  /* Once the Lego packer positions tiles explicitly */
+  .lego-grid.is-packed {
+    column-count: unset;
+    font-size: inherit;
+    overflow: hidden;
+  }
+
+  .lego-grid.is-packed :global(.masonry-item) {
+    position: absolute;
+  }
+
+  .empty-state {
+    padding-block: 48px;
+    color: var(--body);
+    font-size: 15px;
+  }
+</style>
+
+<script>
+  import { getColumnCount, packLegoGrid, type PackResult } from '../lib/lego-packer';
+
+  const grids = document.querySelectorAll<HTMLElement>('[data-lego-grid]');
+
+  grids.forEach((grid) => {
+    const items = Array.from(grid.querySelectorAll<HTMLElement>(':scope > .masonry-item'));
+    if (items.length === 0) return;
+
+    const desktopCols = Number(grid.dataset.desktopCols || '4');
+    const gapPx = Number(grid.dataset.gapPx || '0');
+    const flatBottom = grid.dataset.flatBottom !== 'false';
+    const wideSpan = grid.dataset.wideSpan !== 'false';
+    const titlesMode = grid.dataset.titles || 'hover';
+    const captionPx = titlesMode === 'below' ? 40 : 0;
+
+    const input = items.map((el, index) => ({
+      index,
+      ratio: parseFloat(el.dataset.ratio || '1'),
+      forceSpan2: el.dataset.forceSpan2 === 'true',
+    }));
+
+    let lastKey = '';
+    let cachedPack: PackResult | null = null;
+    let cachedColW = 0;
+
+    function layout() {
+      const gridWidth = grid.clientWidth;
+      if (gridWidth <= 0) return;
+
+      const cols = getColumnCount(window.innerWidth, desktopCols);
+      const colW = (gridWidth - (cols - 1) * gapPx) / cols;
+      if (colW <= 0) return;
+
+      const gapUnit = gapPx / colW;
+      const extraHeightUnit = captionPx / colW;
+      // When gapPx == 0 and captionPx == 0, only re-pack when column count changes
+      const packKey =
+        gapPx === 0 && captionPx === 0
+          ? `${cols}`
+          : `${cols}:${Math.round(colW)}`;
+
+      if (packKey !== lastKey || !cachedPack) {
+        lastKey = packKey;
+        cachedPack = packLegoGrid(input, cols, {
+          wideSpan,
+          flatBottom,
+          gapUnit,
+          extraHeightUnit,
+        });
+      }
+      cachedColW = colW;
+
+      for (const tile of cachedPack.tiles) {
+        const el = items[tile.index];
+        if (!el) continue;
+
+        const left = Math.round(tile.col * (cachedColW + gapPx));
+        const right = Math.round(
+          tile.col * (cachedColW + gapPx) + tile.span * cachedColW + (tile.span - 1) * gapPx
+        );
+        const top = Math.round(tile.top * cachedColW);
+        const bottom = Math.round((tile.top + tile.height) * cachedColW);
+
+        el.style.left = `${left}px`;
+        el.style.top = `${top}px`;
+        el.style.width = `${right - left}px`;
+        el.style.height = `${bottom - top}px`;
+        el.dataset.span = String(tile.span);
+        el.dataset.tallCapped = tile.tallCapped ? 'true' : 'false';
+      }
+
+      grid.style.height = `${Math.round(cachedPack.totalHeight * cachedColW)}px`;
+      grid.dataset.cols = String(cols);
+      grid.classList.add('is-packed');
+    }
+
+    layout();
+    setupReveal();
+
+    // Tiles appear one after another as they scroll into view (Görünüm → Animasyonlar)
+    function setupReveal() {
+      const motion = document.documentElement.dataset.motion || 'subtle';
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (motion === 'off' || reduced || !('IntersectionObserver' in window)) return;
+      const step = motion === 'bold' ? 90 : 55;
+      items.forEach((el) => el.classList.add('is-waiting'));
+      let batch = 0;
+      let batchTimer = 0;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .map((entry) => entry.target as HTMLElement)
+            .sort((a, b) => (parseFloat(a.style.top) || 0) - (parseFloat(b.style.top) || 0));
+          visible.forEach((el) => {
+            el.style.setProperty('--reveal-delay', `${Math.min(batch, 12) * step}ms`);
+            batch += 1;
+            el.classList.remove('is-waiting');
+            el.classList.add('is-revealed');
+            observer.unobserve(el);
+          });
+          window.clearTimeout(batchTimer);
+          batchTimer = window.setTimeout(() => (batch = 0), 120);
+        },
+        { rootMargin: '0px 0px -40px 0px', threshold: 0.05 }
+      );
+      items.forEach((el) => observer.observe(el));
+    }
+
+    let rafId = 0;
+    window.addEventListener(
+      'resize',
+      () => {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(layout);
+      },
+      { passive: true }
+    );
+  });
+</script>

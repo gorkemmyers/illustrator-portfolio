@@ -1,0 +1,5 @@
+defaultSeoDescription: "Portfolio of Artist Name, illustrator and comic artist."
+defaultOgImage: /src/assets/uploads/pd-little-nemo-03.jpg
+notFoundTitle: Page Not Found
+notFoundMessage: "The page you are looking for has moved or does not exist."
+notFoundLinkLabel: Back to Work

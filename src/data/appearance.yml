@@ -1,0 +1,31 @@
+home:
+  columns: 5
+  gap: none
+  margin: none
+  titles: hover
+  flatBottom: true
+  wideSpan: true
+  sort: newest
+category:
+  useHomeSettings: true
+  showDescription: true
+  custom:
+    columns: 4
+    gap: none
+    margin: none
+    titles: hover
+    flatBottom: true
+    wideSpan: true
+    sort: newest
+project:
+  galleryLayout: masonry
+  galleryWidth: wide
+  galleryGap: thin
+  showPrevNext: true
+general:
+  fontTheme: comic
+  colorTheme: light
+  accentColor: ''
+  logoSize: medium
+  menuLayout: beside
+  motion: subtle

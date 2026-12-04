@@ -1,0 +1,178 @@
+---
+import { Image } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageBlocks from '../../components/blocks/PageBlocks.astro';
+
+const entry = await getEntry('pages', 'clients');
+if (!entry) throw new Error('Missing src/content/pages/clients.md');
+const { Content } = await render(entry);
+const layout = entry.data.layout;
+const logoSize = entry.data.logoSize;
+---
+
+<BaseLayout title={entry.data.title} description={entry.data.intro || entry.data.title}>
+  <section class="page-shell page-shell--wide clients-section">
+    <h1 class:list={['page-title', 'clients-title', `title-size-${layout.titleSize}`, { 'sr-only': layout.titleSize === 'hidden' }]}>{entry.data.title}</h1>
+    {entry.data.intro && <p class:list={['clients-intro', `text-size-${layout.textSize}`]} data-align={layout.textAlign}>{entry.data.intro}</p>}
+
+    {
+      entry.data.clients.length > 0 && (
+        <ul class="logo-grid" data-logo-size={logoSize}>
+          {entry.data.clients.map((client) => (
+            <li class="logo-cell">
+              {client.url ? (
+                <a
+                  href={client.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="logo-link"
+                  aria-label={client.name}
+                >
+                  {client.logo ? (
+                    <Image
+                      src={client.logo}
+                      alt={client.name}
+                      width={240}
+                      class="client-logo-img"
+                    />
+                  ) : (
+                    <span class="client-text-name">{client.name}</span>
+                  )}
+                </a>
+              ) : client.logo ? (
+                <Image
+                  src={client.logo}
+                  alt={client.name}
+                  width={240}
+                  class="client-logo-img"
+                />
+              ) : (
+                <span class="client-text-name">{client.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    <div class:list={['prose', 'clients-notes', `text-size-${layout.textSize}`]}>
+      <Content />
+    </div>
+
+    <PageBlocks blocks={entry.data.blocks} fallbackAlt={entry.data.title} />
+  </section>
+</BaseLayout>
+
+<style>
+  .clients-section {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+
+  .clients-intro {
+    margin: 0 0 44px;
+    max-width: 72ch;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--body);
+  }
+
+  .logo-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 36px 28px;
+    align-items: center;
+  }
+
+  @media (min-width: 640px) {
+    .logo-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .logo-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 44px 36px;
+    }
+  }
+
+  .logo-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 82px;
+  }
+
+  .logo-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 150ms ease;
+  }
+
+  .logo-link:hover {
+    opacity: 0.65;
+  }
+
+  .client-logo-img {
+    width: auto;
+    max-width: 150px;
+    height: auto;
+    max-height: 84px;
+    object-fit: contain;
+  }
+
+  .clients-title {
+    margin-bottom: 28px;
+  }
+
+  .clients-intro[data-align='center'] {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  /* Logo size presets chosen in the CMS */
+  .logo-grid[data-logo-size='small'] .client-logo-img {
+    max-width: 100px;
+    max-height: 56px;
+  }
+
+  .logo-grid[data-logo-size='large'] .client-logo-img {
+    max-width: 220px;
+    max-height: 130px;
+  }
+
+  @media (min-width: 1024px) {
+    .logo-grid[data-logo-size='small'] {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+
+    .logo-grid[data-logo-size='large'] {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .client-text-name {
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    text-align: center;
+    line-height: 1.3;
+  }
+
+  .clients-notes {
+    margin-top: 40px;
+    max-width: 64ch;
+  }
+
+  .clients-notes:empty {
+    display: none;
+  }
+</style>

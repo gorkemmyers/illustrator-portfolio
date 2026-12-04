@@ -1,0 +1,387 @@
+:root {
+  --bg: #ffffff;
+  --ink: #000000;
+  --body: #595959;
+  --caption: #676767;
+  --tile-bg: #ffffff;
+  --accent: var(--ink);
+  --overlay-view: #9a9a9a;
+  --mobile-bar-bg: #1d1d1d;
+  --mobile-tile-bar: rgba(60, 60, 60, 0.85);
+
+  --font-display: 'Ultra', Georgia, serif;
+  --font-display-weight: 400;
+  --font-tile: 'Alfa Slab One', Georgia, serif;
+  --font-tile-weight: 400;
+  --font-italic: Georgia, 'Times New Roman', serif;
+  --font-body: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+
+  --page-pad-x: 35px;
+  --page-pad-x-mobile: 20px;
+}
+
+:root[data-theme='dark'] {
+  --bg: #0e0e0e;
+  --ink: #f5f5f5;
+  --body: #c2c2c2;
+  --caption: #9a9a9a;
+  --tile-bg: #161616;
+  --overlay-view: #b5b5b5;
+  --mobile-bar-bg: #1b1b1b;
+  --mobile-tile-bar: rgba(20, 20, 20, 0.88);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--body);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg);
+  color: var(--body);
+}
+
+body.no-scroll {
+  overflow: hidden;
+}
+
+img,
+picture,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Skip link for keyboard navigation */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 1000;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 10px 16px;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 13px;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Standard inner page wrapper aligned with logo's left edge (~35px desktop, ~20px mobile) */
+.page-shell {
+  width: 100%;
+  padding-inline: var(--page-pad-x-mobile);
+}
+
+@media (min-width: 768px) {
+  .page-shell {
+    padding-inline: var(--page-pad-x);
+  }
+}
+
+.page-shell--narrow {
+  max-width: 820px;
+}
+
+.page-shell--wide {
+  max-width: 1260px;
+}
+
+/* H1 display typography: ~49px desktop, ~32px mobile, normal case as typed */
+.page-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+  color: var(--ink);
+}
+
+@media (min-width: 768px) {
+  .page-title {
+    font-size: 49px;
+  }
+}
+
+.page-intro {
+  margin: 18px 0 0;
+  max-width: 64ch;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--body);
+}
+
+/* Body prose */
+.prose {
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.67;
+  color: var(--body);
+}
+
+.prose > *:first-child {
+  margin-top: 0;
+}
+
+.prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.prose p {
+  margin: 0 0 18px;
+}
+
+.prose strong {
+  color: var(--ink);
+}
+
+.prose h2,
+.prose h3,
+.prose h4 {
+  font-family: var(--font-display);
+  font-weight: var(--font-display-weight);
+  color: var(--ink);
+  line-height: 1.2;
+  margin: 28px 0 12px;
+}
+
+.prose h2 {
+  font-size: 24px;
+}
+
+.prose h3 {
+  font-size: 18px;
+}
+
+.prose a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.prose a:hover {
+  opacity: 0.6;
+}
+
+:root[data-has-accent='true'] .prose a:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0 0 18px;
+  padding-left: 20px;
+}
+
+.prose li {
+  margin-bottom: 6px;
+}
+
+.prose blockquote {
+  margin: 20px 0;
+  padding-left: 16px;
+  border-left: 2px solid var(--ink);
+  font-style: italic;
+}
+
+.caption {
+  margin: 8px 0 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--caption);
+}
+
+.text-link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.text-link:hover {
+  opacity: 0.6;
+}
+
+:root[data-has-accent='true'] .text-link:hover {
+  color: var(--accent);
+  opacity: 1;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Text size presets chosen in the CMS (page layouts + content blocks) */
+.text-size-small { font-size: 13.5px; }
+.text-size-normal { font-size: 15px; }
+.text-size-large { font-size: 18px; line-height: 1.6; }
+.text-size-xlarge { font-size: 22px; line-height: 1.5; }
+
+/* Page title size presets chosen in the CMS */
+.page-title.title-size-small { font-size: 24px; }
+.page-title.title-size-large { font-size: 44px; }
+@media (min-width: 768px) {
+  .page-title.title-size-small { font-size: 32px; }
+  .page-title.title-size-large { font-size: 72px; }
+}
+
+/* ------------------------------------------------------------------------- */
+/* Motion (Görünüm → Animasyonlar): off | subtle | bold                       */
+/* ------------------------------------------------------------------------- */
+html[data-motion='subtle'] {
+  --rise: 14px;
+  --rise-dur: 560ms;
+  --hover-zoom: 1.035;
+}
+
+html[data-motion='bold'] {
+  --rise: 38px;
+  --rise-dur: 760ms;
+  --hover-zoom: 1.08;
+}
+
+@keyframes tile-rise {
+  from {
+    opacity: 0;
+    transform: translateY(var(--rise));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Home / category tiles appear one after another (classes added by the grid script) */
+html:not([data-motion='off']) .masonry-item.is-waiting {
+  opacity: 0;
+}
+
+html:not([data-motion='off']) .masonry-item.is-revealed {
+  animation: tile-rise var(--rise-dur) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--reveal-delay, 0ms);
+}
+
+/* Hover: image zooms in slightly, title slides up */
+@media (hover: hover) {
+  html:not([data-motion='off']) .tile-media .tile-img,
+  html:not([data-motion='off']) .tile-media img {
+    transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html:not([data-motion='off']) .tile-link:hover .tile-img,
+  html:not([data-motion='off']) .tile-link:hover .tile-media img,
+  html:not([data-motion='off']) .tile-link:focus-visible .tile-media img {
+    transform: scale(var(--hover-zoom));
+  }
+
+  html:not([data-motion='off']) .tile-overlay .tile-title,
+  html:not([data-motion='off']) .tile-overlay .tile-view {
+    transform: translateY(10px);
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  html:not([data-motion='off']) .tile-link:hover .tile-overlay .tile-title,
+  html:not([data-motion='off']) .tile-link:hover .tile-overlay .tile-view,
+  html:not([data-motion='off']) .tile-link:focus-visible .tile-overlay .tile-title,
+  html:not([data-motion='off']) .tile-link:focus-visible .tile-overlay .tile-view {
+    transform: none;
+  }
+
+  html:not([data-motion='off']) .tile-link:hover .tile-overlay .tile-view {
+    transition-delay: 40ms;
+  }
+}
+
+/* Page-to-page transition (tile image flows into the project page) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+
+::view-transition-group(*) {
+  animation-duration: 460ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html[data-motion='bold']::view-transition-group(*) {
+  animation-duration: 640ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .masonry-item.is-waiting {
+    opacity: 1 !important;
+  }
+
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getSiteSettings } from '../lib/content';
+
+const settings = await getSiteSettings();
+const title = settings.notFoundTitle || 'Page Not Found';
+const message =
+  settings.notFoundMessage || 'The page you are looking for has moved or does not exist.';
+const linkLabel = settings.notFoundLinkLabel || 'Back to Work';
+---
+
+<BaseLayout title={`404 — ${title}`} noindex={true}>
+  <section class="page-shell page-shell--narrow not-found">
+    <p class="error-code" aria-hidden="true">404</p>
+    <h1 class="page-title">{title}</h1>
+    <p class="page-intro">{message}</p>
+    <p class="not-found-action">
+      <a href="/" class="back-home">← {linkLabel}</a>
+    </p>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-top: 32px;
+    padding-bottom: 72px;
+  }
+
+  .error-code {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 64px;
+    line-height: 1;
+    color: var(--ink);
+  }
+
+  .not-found-action {
+    margin-top: 24px;
+  }
+
+  .back-home {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .back-home:hover {
+    opacity: 0.65;
+  }
+</style>

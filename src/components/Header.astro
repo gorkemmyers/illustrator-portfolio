@@ -1,0 +1,525 @@
+---
+import { Image } from 'astro:assets';
+import {
+  getVisibleNavigation,
+  type CustomPageEntry,
+  type CategoryEntry,
+  type SettingsData,
+} from '../lib/content';
+import { DEFAULT_APPEARANCE, type AppearanceData } from '../lib/appearance';
+
+interface Props {
+  settings: SettingsData;
+  categories: CategoryEntry[];
+  customPages?: CustomPageEntry[];
+  appearance?: AppearanceData;
+}
+
+const { settings, categories, customPages = [], appearance = DEFAULT_APPEARANCE } = Astro.props;
+const logoSize = appearance.general.logoSize;
+const menuLayout = appearance.general.menuLayout;
+const navItems = getVisibleNavigation(settings, categories, customPages);
+const currentPath = Astro.url.pathname.replace(/\/+$/, '') || '/';
+
+function isActive(url: string): boolean {
+  const clean = url.replace(/\/+$/, '') || '/';
+  if (clean === '/') return currentPath === '/';
+  return currentPath === clean || currentPath.startsWith(`${clean}/`);
+}
+
+function isParentActive(item: (typeof navItems)[number]): boolean {
+  if (isActive(item.url)) return true;
+  return item.children.some((child) => isActive(child.url));
+}
+
+function isExternal(url: string): boolean {
+  return /^https?:\/\//i.test(url);
+}
+---
+
+<header class="site-header" data-logo-size={logoSize} data-menu-layout={menuLayout}>
+  <!-- Mobile (<768px): full-width dark top bar with centered "Menu" -->
+  <div class="mobile-menu-bar">
+    <button
+      type="button"
+      class="mobile-menu-trigger"
+      aria-expanded="false"
+      aria-controls="mobile-nav-panel"
+      data-mobile-toggle
+    >
+      Menu
+    </button>
+  </div>
+
+  <nav id="mobile-nav-panel" class="mobile-nav-panel" aria-label="Mobile navigation" hidden data-mobile-panel>
+    <ul class="mobile-nav-list">
+      {
+        navItems.map((item) => {
+          const hasChildren = item.children.length > 0;
+          const external = isExternal(item.url);
+
+          if (!hasChildren) {
+            return (
+              <li class="mobile-nav-item">
+                <a
+                  href={item.url}
+                  class:list={['mobile-nav-link', { 'is-active': isActive(item.url) }]}
+                  target={external ? '_blank' : undefined}
+                  rel={external ? 'noopener noreferrer' : undefined}
+                >
+                  {item.label}
+                </a>
+              </li>
+            );
+          }
+
+          return (
+            <li class="mobile-nav-item mobile-nav-group">
+              <span class="mobile-group-heading">{item.label}</span>
+              <ul class="mobile-sublist">
+                {item.children.map((child) => {
+                  const childExternal = isExternal(child.url);
+                  return (
+                    <li>
+                      <a
+                        href={child.url}
+                        class:list={['mobile-sublink', { 'is-active': isActive(child.url) }]}
+                        target={childExternal ? '_blank' : undefined}
+                        rel={childExternal ? 'noopener noreferrer' : undefined}
+                      >
+                        {child.label}
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          );
+        })
+      }
+    </ul>
+  </nav>
+
+  <!-- Main header row: Logo centered on mobile; top-left + inline nav ~60px right on desktop -->
+  <div class="header-inner">
+    <a href="/" class="site-brand" aria-label={settings.siteTitle}>
+      {
+        settings.logo ? (
+          <Image
+            src={settings.logo}
+            alt={settings.logoAlt || settings.siteTitle}
+            width={180}
+            class="brand-logo"
+            loading="eager"
+          />
+        ) : (
+          <span class="brand-wordmark">{settings.siteTitle}</span>
+        )
+      }
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        {
+          navItems.map((item, idx) => {
+            const hasChildren = item.children.length > 0;
+            const active = isParentActive(item);
+            const external = isExternal(item.url);
+
+            if (!hasChildren) {
+              return (
+                <li class="nav-item">
+                  <a
+                    href={item.url}
+                    class:list={['nav-link', { 'is-active': active }]}
+                    aria-current={active ? 'page' : undefined}
+                    target={external ? '_blank' : undefined}
+                    rel={external ? 'noopener noreferrer' : undefined}
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              );
+            }
+
+            const menuId = `dropdown-menu-${idx}`;
+            return (
+              <li class="nav-item nav-item--dropdown" data-dropdown>
+                <button
+                  type="button"
+                  class:list={['nav-link', { 'is-active': active }]}
+                  aria-expanded="false"
+                  aria-controls={menuId}
+                  data-dropdown-trigger
+                >
+                  {item.label}
+                </button>
+                <ul id={menuId} class="dropdown-menu" data-dropdown-menu>
+                  {item.children.map((child) => {
+                    const childActive = isActive(child.url);
+                    const childExternal = isExternal(child.url);
+                    return (
+                      <li>
+                        <a
+                          href={child.url}
+                          class:list={['dropdown-link', { 'is-active': childActive }]}
+                          aria-current={childActive ? 'page' : undefined}
+                          target={childExternal ? '_blank' : undefined}
+                          rel={childExternal ? 'noopener noreferrer' : undefined}
+                        >
+                          {child.label}
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  /* Pure white, non-sticky, no border, no shadow, no blur */
+  .site-header {
+    background-color: var(--bg);
+    position: relative;
+    z-index: 50;
+  }
+
+  /* Mobile top bar (<768px) */
+  .mobile-menu-bar {
+    display: block;
+    width: 100%;
+    background-color: var(--mobile-bar-bg);
+  }
+
+  .mobile-menu-trigger {
+    display: block;
+    width: 100%;
+    height: 54px;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: var(--font-display-weight);
+    color: #ffffff;
+    letter-spacing: normal;
+  }
+
+  .mobile-nav-panel {
+    width: 100%;
+    background-color: var(--mobile-bar-bg);
+    color: #ffffff;
+    padding: 8px 24px 24px;
+    text-align: center;
+  }
+
+  .mobile-nav-panel[hidden] {
+    display: none;
+  }
+
+  .mobile-nav-list,
+  .mobile-sublist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .mobile-nav-item {
+    margin: 0;
+  }
+
+  .mobile-nav-link,
+  .mobile-group-heading {
+    display: block;
+    padding: 10px 0;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: var(--font-display-weight);
+    text-transform: uppercase;
+    color: #ffffff;
+  }
+
+  .mobile-nav-link.is-active {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .mobile-group-heading {
+    color: #b8b8b8;
+    font-size: 13px;
+    padding-bottom: 4px;
+    margin-top: 6px;
+  }
+
+  .mobile-sublink {
+    display: block;
+    padding: 7px 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: #f0f0f0;
+  }
+
+  .mobile-sublink.is-active {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Header inner row */
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .site-brand:hover {
+    opacity: 0.72;
+  }
+
+  .brand-logo {
+    width: 90px;
+    height: auto;
+    max-height: 58px;
+    object-fit: contain;
+  }
+
+  .site-header[data-logo-size='small'] .brand-logo {
+    width: 64px;
+    max-height: 44px;
+  }
+
+  .site-header[data-logo-size='large'] .brand-logo {
+    width: 132px;
+    max-height: 82px;
+  }
+
+  .brand-wordmark {
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: 24px;
+    line-height: 1.05;
+    color: var(--ink);
+    letter-spacing: normal;
+  }
+
+  .site-header[data-logo-size='small'] .brand-wordmark {
+    font-size: 19px;
+  }
+
+  .site-header[data-logo-size='large'] .brand-wordmark {
+    font-size: 32px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  /* Desktop (>=768px): non-sticky, ~120px height, logo at ~35px top/left, nav ~60px right of logo */
+  @media (min-width: 768px) {
+    .mobile-menu-bar,
+    .mobile-nav-panel {
+      display: none !important;
+    }
+
+    .header-inner {
+      min-height: 120px;
+      padding: 35px;
+      justify-content: flex-start;
+      align-items: center;
+    }
+
+    .desktop-nav {
+      display: block;
+      margin-left: 60px;
+    }
+
+    .site-header[data-menu-layout='centered'] .header-inner {
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .site-header[data-menu-layout='centered'] .desktop-nav {
+      margin-left: 0;
+    }
+
+    .site-header[data-menu-layout='centered'] .nav-list {
+      justify-content: center;
+    }
+
+    .site-header[data-menu-layout='right'] .header-inner {
+      justify-content: space-between;
+    }
+
+    .site-header[data-menu-layout='right'] .desktop-nav {
+      margin-left: auto;
+    }
+  }
+
+  .nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .nav-item {
+    position: relative;
+  }
+
+  .nav-link {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: 14.5px;
+    line-height: 1.2;
+    text-transform: uppercase;
+    letter-spacing: normal;
+    color: var(--ink);
+    padding-bottom: 3px;
+    border-bottom: 1.5px solid transparent;
+  }
+
+  .nav-link:hover {
+    opacity: 0.65;
+  }
+
+  :global(:root[data-has-accent='true']) .nav-link:hover {
+    color: var(--accent);
+    opacity: 1;
+  }
+
+  .nav-link.is-active {
+    border-bottom-color: var(--accent);
+  }
+
+  /* Plain white dropdown, Helvetica 14px, no heavy shadow */
+  .nav-item--dropdown::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    height: 10px;
+  }
+
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: -10px;
+    min-width: 145px;
+    list-style: none;
+    margin: 0;
+    padding: 8px 0;
+    background-color: var(--bg);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 140ms ease,
+      visibility 0s linear 140ms;
+    z-index: 60;
+  }
+
+  .nav-item--dropdown:hover .dropdown-menu,
+  .nav-item--dropdown:focus-within .dropdown-menu,
+  .nav-item--dropdown.is-open .dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 140ms ease,
+      visibility 0s;
+  }
+
+  .dropdown-link {
+    display: block;
+    padding: 5px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--body);
+  }
+
+  .dropdown-link:hover,
+  .dropdown-link.is-active {
+    color: var(--ink);
+  }
+</style>
+
+<script>
+  const toggleBtn = document.querySelector<HTMLButtonElement>('[data-mobile-toggle]');
+  const panel = document.querySelector<HTMLElement>('[data-mobile-panel]');
+
+  function setMenuOpen(open: boolean) {
+    if (!toggleBtn || !panel) return;
+    toggleBtn.setAttribute('aria-expanded', String(open));
+    panel.hidden = !open;
+  }
+
+  toggleBtn?.addEventListener('click', () => {
+    const isOpen = toggleBtn.getAttribute('aria-expanded') === 'true';
+    setMenuOpen(!isOpen);
+  });
+
+  panel?.querySelectorAll('a').forEach((link) => {
+    link.addEventListener('click', () => setMenuOpen(false));
+  });
+
+  // Desktop dropdown click + keyboard support
+  const dropdowns = document.querySelectorAll<HTMLElement>('[data-dropdown]');
+
+  function closeAllDropdowns() {
+    dropdowns.forEach((dd) => {
+      dd.classList.remove('is-open');
+      dd.querySelector('[data-dropdown-trigger]')?.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  dropdowns.forEach((dd) => {
+    const trigger = dd.querySelector<HTMLButtonElement>('[data-dropdown-trigger]');
+    trigger?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !dd.classList.contains('is-open');
+      closeAllDropdowns();
+      if (willOpen) {
+        dd.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+      }
+    });
+  });
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as Node;
+    const inside = Array.from(dropdowns).some((dd) => dd.contains(target));
+    if (!inside) closeAllDropdowns();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeAllDropdowns();
+      if (toggleBtn?.getAttribute('aria-expanded') === 'true') {
+        setMenuOpen(false);
+        toggleBtn.focus();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768 && toggleBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenuOpen(false);
+    }
+  });
+</script>

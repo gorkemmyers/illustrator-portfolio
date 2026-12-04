@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import { getPublishedProjects, getSiteSettings, isProjectFeatured } from '../lib/content';
+import { getAppearance } from '../lib/appearance';
+
+const [settings, appearance] = await Promise.all([getSiteSettings(), getAppearance()]);
+const allProjects = await getPublishedProjects(appearance.home.sort);
+const featuredProjects = allProjects.filter((project) => isProjectFeatured(project));
+---
+
+<BaseLayout description={settings.defaultSeoDescription}>
+  <h1 class="sr-only">{settings.siteTitle} — Work</h1>
+  <ProjectGrid projects={featuredProjects} grid={appearance.home} />
+</BaseLayout>

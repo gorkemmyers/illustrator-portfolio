@@ -1,0 +1,270 @@
+---
+/**
+ * Renders the illustrator's content blocks ("Ek bölümler" / custom pages).
+ */
+import { Picture } from 'astro:assets';
+import { marked } from 'marked';
+import MediaText from './MediaText.astro';
+import type { PageBlock } from '../../lib/content';
+
+interface Props {
+  blocks: PageBlock[];
+  fallbackAlt?: string;
+}
+
+const { blocks = [], fallbackAlt = '' } = Astro.props;
+const md = (text: string) => (text ? (marked.parse(text, { async: false }) as string) : '');
+
+const imageWidthPct = { small: 40, medium: 62, large: 82, full: 100 } as const;
+const gapPx = { none: 0, thin: 8, normal: 20 } as const;
+---
+
+{
+  blocks.length > 0 && (
+    <div class="page-blocks">
+      {blocks.map((block, idx) => {
+        switch (block.type) {
+          case 'textImage':
+            return (
+              <section class="block block-text-image">
+                {block.heading && <h2 class="block-heading size-normal">{block.heading}</h2>}
+                <MediaText
+                  image={block.image}
+                  alt={block.alt || block.heading || fallbackAlt}
+                  caption={block.caption}
+                  imagePosition={block.imagePosition}
+                  imageSize={block.imageSize}
+                  verticalAlign={block.verticalAlign}
+                  textAlign={block.textAlign}
+                  textSize={block.textSize}
+                  eager={idx === 0}
+                >
+                  {block.text && <Fragment set:html={md(block.text)} />}
+                </MediaText>
+              </section>
+            );
+          case 'text':
+            return (
+              <section
+                class:list={['block', 'block-text', `width-${block.width}`]}
+                data-align={block.textAlign}
+              >
+                {block.heading && <h2 class="block-heading size-normal">{block.heading}</h2>}
+                <div class:list={['prose', `text-size-${block.textSize}`]} set:html={md(block.text)} />
+              </section>
+            );
+          case 'image':
+            return block.image ? (
+              <figure
+                class="block block-image"
+                data-align={block.align}
+                style={`--img-w: ${imageWidthPct[block.size]}%;`}
+              >
+                <Picture
+                  src={block.image}
+                  alt={block.alt || block.caption || fallbackAlt}
+                  widths={[480, 820, 1200, 1800, 2400]}
+                  sizes={`(max-width: 767px) calc(100vw - 40px), ${imageWidthPct[block.size]}vw`}
+                  formats={['avif']}
+                  fallbackFormat="webp"
+                  loading={idx === 0 ? 'eager' : 'lazy'}
+                  class="block-img"
+                />
+                {block.caption && <figcaption class="caption">{block.caption}</figcaption>}
+              </figure>
+            ) : null;
+          case 'gallery':
+            return block.images.length > 0 ? (
+              <div
+                class="block block-gallery"
+                data-crop={block.crop}
+                style={`--cols: ${block.columns}; --gap: ${gapPx[block.gap]}px;`}
+              >
+                {block.images.map((img, i) => (
+                  <div class="gallery-cell">
+                    <Picture
+                      src={img}
+                      alt={`${fallbackAlt} ${i + 1}`.trim()}
+                      widths={[360, 640, 1000]}
+                      sizes={`(max-width: 767px) 50vw, ${Math.round(100 / Number(block.columns))}vw`}
+                      formats={['avif']}
+                      fallbackFormat="webp"
+                      loading="lazy"
+                      class="gallery-img"
+                    />
+                  </div>
+                ))}
+              </div>
+            ) : null;
+          case 'heading':
+            return block.text ? (
+              <h2 class:list={['block', 'block-heading', `size-${block.size}`]} data-align={block.align}>
+                {block.text}
+              </h2>
+            ) : null;
+          case 'spacer':
+            return (
+              <div class:list={['block-spacer', `space-${block.size}`]} aria-hidden="true">
+                {block.line && <hr class="spacer-line" />}
+              </div>
+            );
+          case 'button':
+            return block.label && block.url ? (
+              <div class="block block-button" data-align={block.align}>
+                <a
+                  href={block.url}
+                  class:list={['block-btn', `btn-${block.style}`]}
+                  target={/^https?:\/\//i.test(block.url) ? '_blank' : undefined}
+                  rel={/^https?:\/\//i.test(block.url) ? 'noopener noreferrer' : undefined}
+                >
+                  {block.label}
+                </a>
+              </div>
+            ) : null;
+          default:
+            return null;
+        }
+      })}
+    </div>
+  )
+}
+
+<style>
+  .page-blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+    margin-top: 56px;
+  }
+
+  .block {
+    margin: 0;
+  }
+
+  [data-align='center'] {
+    text-align: center;
+  }
+
+  [data-align='right'] {
+    text-align: right;
+  }
+
+  .block-heading {
+    margin: 0 0 20px;
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    line-height: 1.12;
+    color: var(--ink);
+  }
+
+  .block-heading.size-small { font-size: 20px; }
+  .block-heading.size-normal { font-size: 26px; }
+  .block-heading.size-large { font-size: 36px; }
+  .block-heading.size-xlarge { font-size: 44px; }
+
+  @media (min-width: 768px) {
+    .block-heading.size-normal { font-size: 32px; }
+    .block-heading.size-large { font-size: 49px; }
+    .block-heading.size-xlarge { font-size: 72px; }
+  }
+
+  h2.block.block-heading {
+    margin-bottom: 0;
+  }
+
+  .block-text.width-narrow { max-width: 56ch; }
+  .block-text.width-normal { max-width: 72ch; }
+  .block-text.width-wide { max-width: none; }
+
+  .block-text[data-align='center'] {
+    margin-inline: auto;
+  }
+
+  .block-image {
+    width: var(--img-w);
+    max-width: 100%;
+  }
+
+  .block-image[data-align='center'] {
+    margin-inline: auto;
+  }
+
+  .block-image[data-align='right'] {
+    margin-left: auto;
+  }
+
+  @media (max-width: 767px) {
+    .block-image {
+      width: 100%;
+    }
+  }
+
+  .block-img,
+  .block-image :global(img),
+  .gallery-cell :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .block-gallery {
+    display: grid;
+    grid-template-columns: repeat(min(var(--cols), 2), minmax(0, 1fr));
+    gap: var(--gap);
+    align-items: start;
+  }
+
+  @media (min-width: 768px) {
+    .block-gallery {
+      grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+    }
+  }
+
+  .block-gallery[data-crop='square'] .gallery-cell :global(img) {
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+  }
+
+  .block-spacer {
+    display: flex;
+    align-items: center;
+  }
+
+  .block-spacer.space-small { min-height: 8px; margin-block: -32px; }
+  .block-spacer.space-medium { min-height: 32px; margin-block: -16px; }
+  .block-spacer.space-large { min-height: 96px; }
+
+  .spacer-line {
+    width: 100%;
+    border: 0;
+    border-top: 1px solid currentColor;
+    opacity: 0.35;
+    margin: 0;
+  }
+
+  .block-btn {
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: 15px;
+    color: var(--ink);
+  }
+
+  .btn-box {
+    padding: 12px 22px;
+    border: 2px solid var(--ink);
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+  }
+
+  .btn-box:hover {
+    background-color: var(--ink);
+    color: var(--bg);
+  }
+
+  .btn-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--accent);
+  }
+</style>

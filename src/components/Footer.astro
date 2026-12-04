@@ -1,0 +1,147 @@
+---
+import type { SettingsData } from '../lib/content';
+
+interface Props {
+  settings: SettingsData;
+}
+
+const { settings } = Astro.props;
+
+function detectPlatform(label: string, url: string): string {
+  const haystack = `${label} ${url}`.toLowerCase();
+  if (haystack.includes('instagram') || haystack.includes('ig')) return 'instagram';
+  if (haystack.includes('bluesky') || haystack.includes('bsky')) return 'bluesky';
+  if (haystack.includes('tumblr')) return 'tumblr';
+  if (haystack.includes('twitter') || haystack.includes('x.com') || label.trim().toLowerCase() === 'x') return 'x';
+  if (haystack.includes('youtube') || haystack.includes('youtu.be')) return 'youtube';
+  if (haystack.includes('linkedin')) return 'linkedin';
+  if (haystack.includes('behance')) return 'behance';
+  if (haystack.startsWith('mailto:') || haystack.includes('email')) return 'email';
+  return 'other';
+}
+---
+
+<footer class="site-footer">
+  {
+    settings.socialLinks.length > 0 && (
+      <ul class="social-row" aria-label="Social links">
+        {settings.socialLinks.map((social) => {
+          const platform = detectPlatform(social.label, social.url);
+          return (
+            <li>
+              <a
+                href={social.url}
+                target={platform === 'email' ? undefined : '_blank'}
+                rel={platform === 'email' ? undefined : 'noopener noreferrer'}
+                class="social-icon-link"
+                aria-label={social.label}
+                title={social.label}
+              >
+                {platform === 'instagram' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                )}
+                {platform === 'bluesky' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M5.2 3.8C7.9 5.9 10.8 10 12 12.4c1.2-2.4 4.1-6.5 6.8-8.6C20.7 2.4 23 1.5 23 4.5c0 .6-.3 4.9-.5 5.6-.7 2.5-3.2 3.1-5.4 2.7 3.9.7 4.9 2.9 2.7 5.1-4.1 4.1-5.9-1-6.3-2.3-.1-.3-.2-.4-.2-.4s-.1.1-.2.4c-.4 1.3-2.2 6.4-6.3 2.3-2.2-2.2-1.2-4.4 2.7-5.1-2.2.4-4.7-.2-5.4-2.7C1.3 9.4 1 5.1 1 4.5 1 1.5 3.3 2.4 5.2 3.8z" />
+                  </svg>
+                )}
+                {platform === 'tumblr' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M14.5 18.2c-1.4 0-2-.8-2-2.1v-5.7h3.8V7.6h-3.8V3.5h-2.7c-.2 2.4-1.3 3.9-3.5 4.4v2.5h2.2v6.1c0 2.9 2 4.5 5 4.5 1.3 0 2.5-.3 3.2-.7v-2.6c-.7.3-1.5.5-2.2.5z" />
+                  </svg>
+                )}
+                {platform === 'x' && (
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M18.2 3h3.3l-7.2 8.2L22.8 21h-6.6l-5.2-6.8L5 21H1.7l7.7-8.8L1.2 3h6.8l4.7 6.2L18.2 3zm-1.2 16.2h1.8L7.1 4.7H5.2l11.8 14.5z" />
+                  </svg>
+                )}
+                {platform === 'youtube' && (
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M22.5 7.2a2.8 2.8 0 0 0-2-2C18.7 4.7 12 4.7 12 4.7s-6.7 0-8.5.5a2.8 2.8 0 0 0-2 2C1 9 1 12 1 12s0 3 .5 4.8a2.8 2.8 0 0 0 2 2c1.8.5 8.5.5 8.5.5s6.7 0 8.5-.5a2.8 2.8 0 0 0 2-2c.5-1.8.5-4.8.5-4.8s0-3-.5-4.8zM9.8 15.2V8.8L15.4 12l-5.6 3.2z" />
+                  </svg>
+                )}
+                {platform === 'linkedin' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M4.98 3.5a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM3.2 9h3.6v11.5H3.2V9zm6.2 0h3.4v1.6h.1c.5-.9 1.7-1.9 3.5-1.9 3.7 0 4.4 2.4 4.4 5.6v6.2h-3.6V15c0-1.3 0-3-1.8-3s-2.1 1.4-2.1 2.9v5.6H9.4V9z" />
+                  </svg>
+                )}
+                {platform === 'behance' && (
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M8.5 11.4c1.2-.5 1.8-1.4 1.8-2.6 0-2.1-1.6-3.1-4.1-3.1H1.5v12.6h5c2.7 0 4.4-1.3 4.4-3.7 0-1.6-.9-2.8-2.4-3.2zM4.2 7.9h1.9c1 0 1.6.4 1.6 1.3s-.6 1.3-1.6 1.3H4.2V7.9zm2.1 8.2H4.2v-3.2h2.2c1.2 0 1.9.6 1.9 1.6s-.7 1.6-2 1.6zm13.4-8.8h-5V5.7h5v1.6zm-2.4 1.2c-2.9 0-4.8 2-4.8 5 0 3.1 1.9 5 5 5 2.2 0 3.8-1 4.4-2.8h-2.5c-.3.6-1 1-1.8 1-1.3 0-2.2-.8-2.3-2.4h6.8c.1-.4.1-.8.1-1.2 0-2.8-1.7-4.6-4.9-4.6zm-2.2 3.9c.2-1.3 1-2.1 2.2-2.1s2 .8 2.1 2.1h-4.3z" />
+                  </svg>
+                )}
+                {platform === 'email' && (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="14" />
+                    <path d="M3 6l9 7 9-7" />
+                  </svg>
+                )}
+                {platform === 'other' && <span class="social-text-fallback">{social.label}</span>}
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    )
+  }
+
+  {settings.footerText && <p class="footer-line">{settings.footerText}</p>}
+</footer>
+
+<style>
+  .site-footer {
+    background-color: var(--bg);
+    min-height: 110px;
+    padding: 32px 24px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    text-align: center;
+    margin-top: auto;
+  }
+
+  .social-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .social-icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    min-width: 24px;
+    min-height: 24px;
+    transition: opacity 150ms ease;
+  }
+
+  .social-icon-link:hover {
+    opacity: 0.55;
+  }
+
+  .social-text-fallback {
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .footer-line {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--body);
+  }
+</style>

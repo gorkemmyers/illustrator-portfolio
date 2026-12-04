@@ -1,0 +1,297 @@
+---
+/**
+ * Lightweight, zero-dependency accessible fullscreen lightbox.
+ * Attaches to any buttons with [data-lightbox-trigger], reading:
+ *   data-lightbox-src, data-lightbox-alt, data-lightbox-caption
+ * Supports click, Escape, ArrowLeft/ArrowRight, Tab trap, and touch swipe.
+ */
+---
+
+<div
+  id="gallery-lightbox"
+  class="lightbox"
+  role="dialog"
+  aria-modal="true"
+  aria-label="Artwork viewer"
+  hidden
+>
+  <div class="lightbox-backdrop" data-lightbox-close></div>
+
+  <div class="lightbox-shell">
+    <div class="lightbox-topbar">
+      <span class="lightbox-counter" data-lightbox-counter aria-live="polite"></span>
+      <button
+        type="button"
+        class="lightbox-btn lightbox-close"
+        aria-label="Close fullscreen view"
+        data-lightbox-close
+      >
+        ×
+      </button>
+    </div>
+
+    <div class="lightbox-stage">
+      <button
+        type="button"
+        class="lightbox-btn lightbox-nav lightbox-prev"
+        aria-label="Previous image"
+        data-lightbox-prev
+      >
+        ‹
+      </button>
+
+      <figure class="lightbox-figure">
+        <img class="lightbox-img" data-lightbox-img alt="" />
+        <figcaption class="lightbox-caption" data-lightbox-caption></figcaption>
+      </figure>
+
+      <button
+        type="button"
+        class="lightbox-btn lightbox-nav lightbox-next"
+        aria-label="Next image"
+        data-lightbox-next
+      >
+        ›
+      </button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #ffffff;
+  }
+
+  .lightbox[hidden] {
+    display: none;
+  }
+
+  .lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(12, 12, 12, 0.96);
+  }
+
+  .lightbox-shell {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(0.75rem, 2vw, 1.5rem);
+    pointer-events: none;
+  }
+
+  .lightbox-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    pointer-events: auto;
+  }
+
+  .lightbox-counter {
+    font-family: var(--font-body);
+    font-size: 13px;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .lightbox-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    color: rgba(255, 255, 255, 0.85);
+    font-size: 2rem;
+    line-height: 1;
+    transition:
+      color 150ms ease,
+      background-color 150ms ease;
+    pointer-events: auto;
+  }
+
+  .lightbox-btn:hover {
+    color: #ffffff;
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .lightbox-btn:focus-visible {
+    outline: 2px solid #ffffff;
+    outline-offset: 2px;
+  }
+
+  .lightbox-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: clamp(0.25rem, 1.5vw, 1.25rem);
+  }
+
+  .lightbox-figure {
+    margin: 0;
+    height: 100%;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.9rem;
+    pointer-events: auto;
+  }
+
+  .lightbox-img {
+    max-width: 100%;
+    max-height: calc(100dvh - 140px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  .lightbox-caption {
+    max-width: 68ch;
+    text-align: center;
+    font-size: 0.92rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+  }
+
+  .lightbox-caption:empty {
+    display: none;
+  }
+
+  @media (max-width: 639px) {
+    .lightbox-nav {
+      width: 38px;
+      height: 38px;
+      font-size: 1.6rem;
+    }
+  }
+</style>
+
+<script>
+  const lightbox = document.getElementById('gallery-lightbox');
+  const triggers = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-lightbox-trigger]')
+  );
+
+  if (lightbox && triggers.length > 0) {
+    const imgEl = lightbox.querySelector<HTMLImageElement>('[data-lightbox-img]');
+    const captionEl = lightbox.querySelector<HTMLElement>('[data-lightbox-caption]');
+    const counterEl = lightbox.querySelector<HTMLElement>('[data-lightbox-counter]');
+    const prevBtn = lightbox.querySelector<HTMLButtonElement>('[data-lightbox-prev]');
+    const nextBtn = lightbox.querySelector<HTMLButtonElement>('[data-lightbox-next]');
+    const closeBtns = lightbox.querySelectorAll<HTMLElement>('[data-lightbox-close]');
+    const closeFocusBtn = lightbox.querySelector<HTMLButtonElement>('.lightbox-close');
+
+    let currentIndex = 0;
+    let lastFocused: HTMLElement | null = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    const items = triggers.map((btn) => ({
+      src: btn.dataset.lightboxSrc || '',
+      alt: btn.dataset.lightboxAlt || '',
+      caption: btn.dataset.lightboxCaption || '',
+    }));
+
+    function render(index: number) {
+      currentIndex = (index + items.length) % items.length;
+      const item = items[currentIndex];
+      if (imgEl) {
+        imgEl.src = item.src;
+        imgEl.alt = item.alt;
+      }
+      if (captionEl) captionEl.textContent = item.caption;
+      if (counterEl) {
+        counterEl.textContent = items.length > 1 ? `${currentIndex + 1} / ${items.length}` : '';
+      }
+      if (prevBtn) prevBtn.hidden = items.length <= 1;
+      if (nextBtn) nextBtn.hidden = items.length <= 1;
+    }
+
+    function open(index: number, triggerEl: HTMLElement) {
+      lastFocused = triggerEl;
+      render(index);
+      lightbox!.hidden = false;
+      document.body.classList.add('no-scroll');
+      closeFocusBtn?.focus();
+    }
+
+    function close() {
+      lightbox!.hidden = true;
+      document.body.classList.remove('no-scroll');
+      lastFocused?.focus();
+    }
+
+    triggers.forEach((btn, idx) => {
+      btn.addEventListener('click', () => open(idx, btn));
+    });
+
+    closeBtns.forEach((el) => el.addEventListener('click', close));
+    prevBtn?.addEventListener('click', () => render(currentIndex - 1));
+    nextBtn?.addEventListener('click', () => render(currentIndex + 1));
+
+    document.addEventListener('keydown', (e) => {
+      if (lightbox.hidden) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowLeft' && items.length > 1) {
+        e.preventDefault();
+        render(currentIndex - 1);
+      } else if (e.key === 'ArrowRight' && items.length > 1) {
+        e.preventDefault();
+        render(currentIndex + 1);
+      } else if (e.key === 'Tab') {
+        const focusables = Array.from(
+          lightbox.querySelectorAll<HTMLElement>('button:not([hidden])')
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+
+    lightbox.addEventListener(
+      'touchstart',
+      (e) => {
+        if (e.touches.length !== 1) return;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      },
+      { passive: true }
+    );
+
+    lightbox.addEventListener(
+      'touchend',
+      (e) => {
+        if (e.changedTouches.length !== 1) return;
+        const dx = e.changedTouches[0].clientX - touchStartX;
+        const dy = e.changedTouches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx > 0) render(currentIndex - 1);
+          else render(currentIndex + 1);
+        }
+      },
+      { passive: true }
+    );
+  }
+</script>

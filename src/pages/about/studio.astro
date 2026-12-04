@@ -1,0 +1,156 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Lightbox from '../../components/Lightbox.astro';
+import PageBlocks from '../../components/blocks/PageBlocks.astro';
+import MediaText from '../../components/blocks/MediaText.astro';
+
+const entry = await getEntry('pages', 'studio');
+if (!entry) throw new Error('Missing src/content/pages/studio.md');
+const { Content } = await render(entry);
+const layout = entry.data.layout;
+const studioColumns = Number(entry.data.studioColumns) || 1;
+
+const normalized = entry.data.images.map((item, idx) => {
+  if ('image' in item) {
+    return {
+      image: item.image,
+      caption: item.caption || '',
+      alt: item.alt || item.caption || `${entry.data.title} — ${idx + 1}`,
+    };
+  }
+  return {
+    image: item,
+    caption: '',
+    alt: `${entry.data.title} — ${idx + 1}`,
+  };
+});
+
+const studioImages = await Promise.all(
+  normalized.map(async (item) => {
+    const full = await getImage({
+      src: item.image,
+      width: Math.min(item.image.width, 2000),
+      format: 'webp',
+      quality: 88,
+    });
+    return {
+      ...item,
+      lightboxSrc: full.src,
+    };
+  })
+);
+---
+
+<BaseLayout title={entry.data.title} ogImage={normalized[0]?.image}>
+  <article class="page-shell page-shell--wide studio-page">
+    <h1
+      class:list={[
+        'page-title',
+        'studio-title',
+        `title-size-${layout.titleSize}`,
+        { 'sr-only': layout.titleSize === 'hidden' },
+      ]}
+    >
+      {entry.data.title}
+    </h1>
+
+    <MediaText
+      imagePosition={layout.imagePosition}
+      imageSize={layout.imageSize}
+      verticalAlign={layout.verticalAlign}
+      textAlign={layout.textAlign}
+      textSize={layout.textSize}
+    >
+      {
+        studioImages.length > 0 && (
+          <div
+            slot="media"
+            class="studio-gallery"
+            data-cols={String(studioColumns)}
+            style={`--studio-cols: ${studioColumns};`}
+            aria-label="Studio images"
+          >
+            {studioImages.map((item, idx) => (
+              <figure class="studio-plate">
+                <button
+                  type="button"
+                  class="studio-trigger"
+                  data-lightbox-trigger
+                  data-lightbox-src={item.lightboxSrc}
+                  data-lightbox-alt={item.alt}
+                  data-lightbox-caption={item.caption}
+                  aria-label={`View full size: ${item.alt}`}
+                >
+                  <Picture
+                    src={item.image}
+                    alt={item.alt}
+                    widths={[480, 760, 1200, 1600]}
+                    sizes="(max-width: 767px) calc(100vw - 40px), 60vw"
+                    formats={['avif']}
+                    fallbackFormat="webp"
+                    loading={idx === 0 ? 'eager' : 'lazy'}
+                    class="studio-img"
+                  />
+                </button>
+                {item.caption && <figcaption class="caption">{item.caption}</figcaption>}
+              </figure>
+            ))}
+          </div>
+        )
+      }
+      <Content />
+    </MediaText>
+
+    <PageBlocks blocks={entry.data.blocks} fallbackAlt={entry.data.title} />
+  </article>
+
+  {studioImages.length > 0 && <Lightbox />}
+</BaseLayout>
+
+<style>
+  .studio-page {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+
+  .studio-title {
+    margin-bottom: 28px;
+  }
+
+  .studio-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .studio-gallery:not([data-cols='1']) {
+      display: grid;
+      grid-template-columns: repeat(var(--studio-cols), minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+
+  .studio-plate {
+    margin: 0;
+    width: 100%;
+  }
+
+  .studio-trigger {
+    display: block;
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+  }
+
+  .studio-img,
+  .studio-trigger :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+</style>

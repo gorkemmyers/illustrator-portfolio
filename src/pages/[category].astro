@@ -1,0 +1,103 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import PageBlocks from '../components/blocks/PageBlocks.astro';
+import {
+  getCategories,
+  getCategorySlug,
+  getCustomPages,
+  getCustomPageSlug,
+  type CustomPageEntry,
+  getPublishedProjects,
+  slugifyTurkish,
+  type CategoryEntry,
+} from '../lib/content';
+import { getAppearance, getEffectiveCategoryGrid } from '../lib/appearance';
+
+export const getStaticPaths: GetStaticPaths = async () => {
+  const [categories, customPages] = await Promise.all([getCategories(), getCustomPages()]);
+  const categorySlugs = new Set(categories.map((category) => getCategorySlug(category)));
+  const categoryPaths = categories.map((category) => ({
+    params: { category: getCategorySlug(category) },
+    props: { category, page: undefined },
+  }));
+  const pagePaths = customPages
+    .filter((page) => {
+      const clash = categorySlugs.has(getCustomPageSlug(page));
+      if (clash) console.warn(`[custom pages] "${page.data.title}" has the same address as a category; skipped.`);
+      return !clash;
+    })
+    .map((page) => ({
+      params: { category: getCustomPageSlug(page) },
+      props: { category: undefined, page },
+    }));
+  return [...categoryPaths, ...pagePaths];
+};
+
+interface Props {
+  category?: CategoryEntry;
+  page?: CustomPageEntry;
+}
+
+const { category, page } = Astro.props;
+const categorySlug = category ? getCategorySlug(category) : '';
+const appearance = await getAppearance();
+const categoryGrid = getEffectiveCategoryGrid(appearance);
+const allProjects = await getPublishedProjects(categoryGrid.sort);
+const categoryProjects = category
+  ? allProjects.filter((project) => slugifyTurkish(project.data.category) === categorySlug)
+  : [];
+---
+
+{
+  page ? (
+    <BaseLayout title={page.data.title} description={page.data.description || page.data.title}>
+      <article class="page-shell page-shell--wide custom-page">
+        <h1
+          class:list={[
+            'page-title',
+            'custom-page-title',
+            `title-size-${page.data.titleSize}`,
+            { 'sr-only': !page.data.showTitle },
+          ]}
+        >
+          {page.data.title}
+        </h1>
+        <PageBlocks blocks={page.data.blocks} fallbackAlt={page.data.title} />
+      </article>
+    </BaseLayout>
+  ) : category ? (
+    <BaseLayout
+      title={category.data.name}
+      description={category.data.description || `${category.data.name} projects`}
+    >
+      <header class="page-shell category-header">
+        <h1 class="page-title">{category.data.name}</h1>
+        {
+          appearance.category.showDescription && category.data.description && (
+            <p class="page-intro">{category.data.description}</p>
+          )
+        }
+      </header>
+
+      <ProjectGrid projects={categoryProjects} grid={categoryGrid} />
+    </BaseLayout>
+  ) : null
+}
+
+<style>
+  .custom-page {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+
+  .custom-page .page-blocks {
+    margin-top: 28px;
+  }
+
+  .category-header {
+    padding-top: 8px;
+    padding-bottom: 32px;
+  }
+</style>

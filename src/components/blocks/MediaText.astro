@@ -1,0 +1,172 @@
+---
+/**
+ * Image + text layout shared by Bio, Contact and the "Yazı + Görsel" block.
+ * imagePosition: left | right | top | bottom
+ * imageSize:     small | medium | large | full
+ */
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+interface Props {
+  image?: ImageMetadata;
+  alt?: string;
+  caption?: string;
+  imagePosition?: 'left' | 'right' | 'top' | 'bottom';
+  imageSize?: 'small' | 'medium' | 'large' | 'full';
+  verticalAlign?: 'top' | 'center';
+  textAlign?: 'left' | 'center';
+  textSize?: 'small' | 'normal' | 'large' | 'xlarge';
+  eager?: boolean;
+}
+
+const {
+  image,
+  alt = '',
+  caption = '',
+  imagePosition = 'left',
+  imageSize = 'medium',
+  verticalAlign = 'top',
+  textAlign = 'left',
+  textSize = 'normal',
+  eager = false,
+} = Astro.props;
+
+// "Full" next to text makes no sense — full-size images always sit above/below the text
+const position = imageSize === 'full' && (imagePosition === 'left' || imagePosition === 'right') ? 'top' : imagePosition;
+const sideWidth = { small: '30%', medium: '42%', large: '58%', full: '100%' }[imageSize];
+const stackWidth = { small: '40%', medium: '62%', large: '82%', full: '100%' }[imageSize];
+const sizes =
+  position === 'left' || position === 'right'
+    ? `(max-width: 767px) calc(100vw - 40px), ${sideWidth.replace('%', 'vw')}`
+    : `(max-width: 767px) calc(100vw - 40px), ${stackWidth.replace('%', 'vw')}`;
+const hasText = Astro.slots.has('default');
+const hasMediaSlot = Astro.slots.has('media');
+const hasMedia = Boolean(image) || hasMediaSlot;
+---
+
+<div
+  class="media-text"
+  data-position={hasMedia ? position : 'none'}
+  data-valign={verticalAlign}
+  data-align={textAlign}
+  data-has-text={hasText ? 'true' : 'false'}
+  style={`--side-w: ${sideWidth}; --stack-w: ${stackWidth};`}
+>
+  {
+    hasMediaSlot && (
+      <div class="mt-figure mt-media">
+        <slot name="media" />
+      </div>
+    )
+  }
+  {
+    !hasMediaSlot && image && (
+      <figure class="mt-figure">
+        <Picture
+          src={image}
+          alt={alt}
+          widths={[480, 820, 1200, 1800]}
+          sizes={sizes}
+          formats={['avif']}
+          fallbackFormat="webp"
+          loading={eager ? 'eager' : 'lazy'}
+          class="mt-img"
+        />
+        {caption && <figcaption class="caption">{caption}</figcaption>}
+      </figure>
+    )
+  }
+  {
+    hasText && (
+      <div class:list={['mt-text', 'prose', `text-size-${textSize}`]}>
+        <slot />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .media-text {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .mt-figure {
+    margin: 0;
+  }
+
+  .mt-img,
+  .mt-figure :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .mt-text {
+    min-width: 0;
+    max-width: 72ch;
+  }
+
+  .media-text[data-align='center'] .mt-text {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  /* Stacked (top / bottom, and all layouts on phones) */
+  .media-text[data-position='top'] .mt-figure,
+  .media-text[data-position='bottom'] .mt-figure {
+    width: var(--stack-w);
+    max-width: 100%;
+  }
+
+  .media-text[data-position='bottom'] .mt-figure {
+    order: 2;
+  }
+
+  .media-text[data-align='center'][data-position='top'] .mt-figure,
+  .media-text[data-align='center'][data-position='bottom'] .mt-figure {
+    margin-inline: auto;
+  }
+
+  @media (max-width: 767px) {
+    .media-text .mt-figure {
+      width: 100%;
+    }
+  }
+
+  /* Side by side (desktop) */
+  @media (min-width: 768px) {
+    .media-text[data-position='left'],
+    .media-text[data-position='right'] {
+      flex-direction: row;
+      gap: 48px;
+      align-items: flex-start;
+    }
+
+    .media-text[data-valign='center'][data-position='left'],
+    .media-text[data-valign='center'][data-position='right'] {
+      align-items: center;
+    }
+
+    .media-text[data-position='left'] .mt-figure,
+    .media-text[data-position='right'] .mt-figure {
+      flex: 0 0 var(--side-w);
+      width: var(--side-w);
+    }
+
+    .media-text[data-position='right'] .mt-figure {
+      order: 2;
+    }
+
+    .media-text[data-position='left'] .mt-text,
+    .media-text[data-position='right'] .mt-text {
+      flex: 1 1 0;
+      max-width: 68ch;
+    }
+
+    .media-text[data-has-text='false'] .mt-figure {
+      flex-basis: var(--side-w);
+    }
+  }
+</style>
