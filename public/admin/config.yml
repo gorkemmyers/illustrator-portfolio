@@ -2616,7 +2616,7 @@ collections:
               - label: Yazı Linki
                 name: url
                 widget: string
-                required: true
+                required: false
                 hint: "https:// ile başlayan röportaj veya haber linki."
               - label: Tarih
                 name: date
@@ -2631,3 +2631,23 @@ collections:
                 widget: text
                 required: false
                 hint: Başlığın altında italik olarak görünen kısa alıntı (isteğe bağlı).
+              - label: Görsel (isteğe bağlı)
+                name: image
+                widget: image
+                required: false
+                accept: "image/*,.tif,.tiff,.heic"
+                hint: Yazının solunda büyük görünür (dergi kapağı, sayfa görüntüsü vb.).
+              - label: Görsel açıklaması (görme engelliler için)
+                name: imageAlt
+                widget: string
+                required: false
+              - label: Açıklama (isteğe bağlı)
+                name: description
+                widget: markdown
+                required: false
+                hint: Görselin sağında, başlığın altında görünen kısa metin.
+              - label: Link yazısı
+                name: linkLabel
+                widget: string
+                required: false
+                hint: "Linkin üzerinde yazacak metin. Boş bırakırsan 'Read the article' yazar."

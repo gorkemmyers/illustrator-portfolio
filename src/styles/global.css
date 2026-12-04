@@ -385,3 +385,28 @@ html[data-motion='bold']::view-transition-group(*) {
     animation: none !important;
   }
 }
+
+/* About, News and Press pages: centred page titles */
+.bio-title,
+.studio-title,
+.clients-title,
+.contact-heading,
+.list-page-header {
+  text-align: center;
+}
+
+.list-page-header .page-title,
+h1.bio-title,
+h1.studio-title,
+h1.clients-title,
+h1.contact-heading {
+  text-align: center;
+}
+
+.list-page-header {
+  margin-bottom: 56px;
+}
+
+.list-page-header .page-intro {
+  margin-inline: auto;
+}

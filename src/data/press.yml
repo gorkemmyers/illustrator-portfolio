@@ -4,10 +4,18 @@ items:
   - outlet: Publication Name
     title: "Article title goes here"
     url: https://example.com/
+    linkLabel: ""
     date: "2026-08-18"
+    image: /src/assets/uploads/pd-planet-comics-53.jpg
+    imageAlt: ""
     quote: ""
+    description: "A short summary of the article or interview goes here."
   - outlet: Publication Name
     title: "Article title goes here"
     url: https://example.com/
+    linkLabel: ""
     date: "2025-11-22"
+    image: /src/assets/uploads/pd-buster-brown-1908.jpg
+    imageAlt: ""
     quote: ""
+    description: "A short summary of the article or interview goes here."

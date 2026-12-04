@@ -1,5 +1,5 @@
 ---
-import { Picture } from 'astro:assets';
+import BookRow from '../../components/blocks/BookRow.astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { formatDate, getPublishedNews, getSiteSettings } from '../../lib/content';
@@ -20,11 +20,11 @@ const heading = settings.newsTitle || 'News';
   description={settings.newsIntro || heading}
   noindex={!settings.showNews}
 >
-  <section class="page-shell page-shell--narrow news-section">
+  <section class="page-shell page-shell--wide news-section">
     {
       settings.showNews ? (
         <>
-          <header class="news-header">
+          <header class="news-header list-page-header">
             <h1 class="page-title">{heading}</h1>
             {settings.newsIntro && <p class="page-intro">{settings.newsIntro}</p>}
           </header>
@@ -32,33 +32,16 @@ const heading = settings.newsTitle || 'News';
           {renderedPosts.length > 0 ? (
             <div class="news-list">
               {renderedPosts.map(({ post, rendered: { Content } }, idx) => (
-                <article class="news-item">
-                  <time datetime={post.data.date.toISOString()} class="news-date">
-                    {formatDate(post.data.date)}
-                  </time>
-                  <h2 class="news-title">
-                    <a href={`/news/${post.id}`}>{post.data.title}</a>
-                  </h2>
-
-                  {post.data.cover && (
-                    <a href={`/news/${post.id}`} class="news-cover">
-                      <Picture
-                        src={post.data.cover}
-                        alt={post.data.coverAlt || post.data.title}
-                        widths={[600, 960]}
-                        sizes="(max-width: 820px) calc(100vw - 40px), 750px"
-                        formats={['avif']}
-                        fallbackFormat="webp"
-                        loading={idx === 0 ? 'eager' : 'lazy'}
-                        class="news-cover-img"
-                      />
-                    </a>
-                  )}
-
-                  <div class="prose">
-                    <Content />
-                  </div>
-                </article>
+                <BookRow
+                  image={post.data.cover}
+                  alt={post.data.coverAlt || post.data.title}
+                  title={post.data.title}
+                  href={`/news/${post.id}`}
+                  meta={formatDate(post.data.date)}
+                  eager={idx === 0}
+                >
+                  <Content />
+                </BookRow>
               ))}
             </div>
           ) : (
@@ -95,38 +78,7 @@ const heading = settings.newsTitle || 'News';
   .news-list {
     display: flex;
     flex-direction: column;
-    gap: 52px;
-  }
-
-  .news-date {
-    display: block;
-    font-family: var(--font-body);
-    font-size: 13px;
-    color: var(--caption);
-    margin-bottom: 6px;
-  }
-
-  .news-title {
-    margin: 0 0 18px;
-    font-family: var(--font-display);
-    font-weight: var(--font-display-weight);
-    font-size: 26px;
-    line-height: 1.18;
-    color: var(--ink);
-  }
-
-  .news-title a:hover {
-    opacity: 0.65;
-  }
-
-  .news-cover {
-    display: block;
-    margin-bottom: 18px;
-  }
-
-  .news-cover-img {
-    width: 100%;
-    height: auto;
+    gap: 72px;
   }
 
   .hidden-back {

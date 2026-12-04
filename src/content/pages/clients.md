@@ -1,7 +1,7 @@
 ---
 title: Clients
 layout:
-  titleSize: hidden
+  titleSize: normal
 intro: "A short sentence introducing the clients you have worked with."
 clients:
   - name: Client Name 1

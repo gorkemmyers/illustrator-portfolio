@@ -383,22 +383,27 @@ const pages = defineCollection({
  */
 const press = defineCollection({
   loader: glob({ pattern: 'press.yml', base: './src/data' }),
-  schema: z.object({
-    title: z.string().min(1),
-    intro: optionalString,
-    items: z
-      .array(
-        z.object({
-          outlet: z.string().min(1),
-          title: z.string().min(1),
-          url: z.url(),
-          date: z.coerce.date(),
-          quote: optionalString,
-        })
-      )
-      .optional()
-      .default([]),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().min(1),
+      intro: optionalString,
+      items: z
+        .array(
+          z.object({
+            outlet: optionalString,
+            title: z.string().min(1),
+            url: optionalUrl,
+            linkLabel: optionalString,
+            date: z.coerce.date(),
+            image: optionalCmsImage(image, '../assets/uploads'),
+            imageAlt: optionalString,
+            quote: optionalString,
+            description: optionalString,
+          })
+        )
+        .optional()
+        .default([]),
+    }),
 });
 
 /**

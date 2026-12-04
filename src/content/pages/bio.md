@@ -2,9 +2,9 @@
 title: Bio
 layout:
   imagePosition: left
-  imageSize: medium
+  imageSize: small
   textSize: normal
-  titleSize: hidden
+  titleSize: normal
   textAlign: left
   verticalAlign: top
 portrait: /src/assets/uploads/pd-hashira-e-01.jpg
