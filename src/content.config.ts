@@ -181,6 +181,11 @@ const categories = defineCollection({
       z.number().default(10)
     ),
     showInMenu: z.boolean().optional().default(true),
+    parent: optionalString,
+    menuChildren: z
+      .array(z.object({ label: z.string().min(1), url: z.string().min(1) }))
+      .nullish()
+      .transform((v) => v ?? []),
   }),
 });
 

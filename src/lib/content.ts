@@ -346,13 +346,31 @@ export function getVisibleNavigation(
       children: (item.children ?? []).filter((child) => !isHiddenUrl(child.url)),
     }));
 
-  const categoryNavItems: NavItem[] = categories
-    .filter((cat) => cat.data.showInMenu)
-    .map((cat) => ({
-      label: cat.data.name,
-      url: `/${getCategorySlug(cat)}`,
-      children: [],
-    }));
+  const parentSlugOf = (cat: CategoryEntry) => {
+    const raw = (cat.data.parent || '').trim();
+    if (!raw) return '';
+    const slug = slugifyTurkish(raw);
+    return slug === getCategorySlug(cat) ? '' : slug;
+  };
+  const menuCategories = categories.filter((cat) => cat.data.showInMenu);
+  const topSlugs = new Set(
+    menuCategories.filter((cat) => !parentSlugOf(cat)).map((cat) => getCategorySlug(cat))
+  );
+  const categoryNavItems: NavItem[] = menuCategories
+    .filter((cat) => !parentSlugOf(cat) || !topSlugs.has(parentSlugOf(cat)))
+    .map((cat) => {
+      const slug = getCategorySlug(cat);
+      const subCategories = menuCategories
+        .filter((sub) => parentSlugOf(sub) === slug)
+        .map((sub) => ({ label: sub.data.name, url: `/${getCategorySlug(sub)}` }));
+      const extraLinks = (cat.data.menuChildren ?? []).filter((c) => c.label && c.url);
+      const children = [...subCategories, ...extraLinks];
+      return {
+        label: cat.data.name,
+        url: `/${slug}`,
+        children: children.length > 0 ? [{ label: cat.data.name, url: `/${slug}` }, ...children] : [],
+      };
+    });
 
   const categorySlugs = new Set(categories.map((cat) => getCategorySlug(cat)));
   const menuPages = customPages.filter(

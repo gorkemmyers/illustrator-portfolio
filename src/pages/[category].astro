@@ -45,8 +45,17 @@ const categorySlug = category ? getCategorySlug(category) : '';
 const appearance = await getAppearance();
 const categoryGrid = getEffectiveCategoryGrid(appearance);
 const allProjects = await getPublishedProjects(categoryGrid.sort);
+const allCategories = await getCategories();
+const childSlugs = new Set(
+  allCategories
+    .filter((c) => c.data.parent && slugifyTurkish(c.data.parent) === categorySlug)
+    .map((c) => getCategorySlug(c))
+);
 const categoryProjects = category
-  ? allProjects.filter((project) => slugifyTurkish(project.data.category) === categorySlug)
+  ? allProjects.filter((project) => {
+      const slug = slugifyTurkish(project.data.category);
+      return slug === categorySlug || childSlugs.has(slug);
+    })
   : [];
 ---
 

@@ -243,6 +243,35 @@ collections:
         required: false
         hint: Üst menüde soldan sağa sırasını belirler (küçük sayı daha solda görünür).
 
+      - label: Hangi kategorinin altında?
+        name: parent
+        widget: relation
+        collection: categories
+        search_fields: [name]
+        value_field: "{{slug}}"
+        display_fields: [name]
+        required: false
+        hint: "Boş bırakırsan üst menüde ayrı başlık olur. Bir kategori seçersen (ör. Comics) bu kategori onun açılır menüsünde alt bölüm olarak görünür; projeleri hem burada hem üst kategorinin sayfasında listelenir."
+
+      - label: Açılır menüye ek linkler
+        name: menuChildren
+        widget: list
+        required: false
+        collapsed: true
+        label_singular: Link
+        summary: "{{fields.label}}"
+        hint: "İsteğe bağlı. Bu kategorinin açılır menüsüne alt kategori dışında link eklemek için (ör. bir proje sayfası veya dış site)."
+        fields:
+          - label: Menüde görünen ad
+            name: label
+            widget: string
+            required: true
+          - label: Link
+            name: url
+            widget: string
+            required: true
+            hint: "Site içi sayfa (ör. /work/proje-adi) ya da https:// ile başlayan dış link."
+
   # ---------------------------------------------------------------------------
   # 3. SAYFALAR
   # ---------------------------------------------------------------------------

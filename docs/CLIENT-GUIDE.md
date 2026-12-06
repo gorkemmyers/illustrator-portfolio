@@ -54,6 +54,8 @@ Bu rehber, hiçbir teknik bilgi veya kod gerekmeden portfolyo siteni nasıl gün
 - **Projeleri elle sıralamak:** **Görünüm → Ana Sayfa → Sıralama** ayarını **Elle sıraladığım gibi** yap. Sonra her projenin **Gelişmiş → Sıralama** kutusuna numara ver (`1` en başta görünür).
 - **Bir projeyi ana sayfada 2 sütun büyük göstermek:** Projeyi aç → **Gelişmiş (isteğe bağlı)** → **Ana sayfada büyük göster**'i aç → **Yayınla**.
 - **Yeni bir kategori eklemek:** **Kategoriler → Yeni Kategori** → sadece **Kategori Adı** yaz → **Yayınla**. Üst menüde kendiliğinden görünür.
+- **Bir kategorinin altına alt bölüm eklemek (ör. Comics → Graphic Novels):** **Kategoriler → Yeni Kategori** → adını yaz → **Hangi kategorinin altında?** kısmından üst kategoriyi seç (ör. Comics) → **Yayınla**. Yeni bölüm Comics'in açılır menüsünde görünür. Projelerini bu alt kategoriye atarsan hem kendi sayfasında hem Comics sayfasında listelenir. Alt bölümü silmek için kategoriyi açıp **Sil**, ya da üst kategori seçimini boşaltıp tekrar ayrı başlık yap.
+- **Açılır menüye link eklemek:** Kategori ya da **Ayarlar → Menü**'deki bir öğeyi aç → **Açılır menüye ek linkler** / **Açılır Alt Menü** → **Ekle**, ad ve link yaz.
 
 ---
 
