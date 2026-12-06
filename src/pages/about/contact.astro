@@ -108,25 +108,25 @@ const hasAgency =
 
 <style>
   .contact-section {
-    padding-top: 24px;
-    padding-bottom: 56px;
+    padding-top: var(--page-top);
+    padding-bottom: var(--space-14);
   }
 
   .contact-heading {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-6);
   }
 
   .contact-grid {
     display: grid;
     grid-template-columns: 1fr;
-    gap: 32px;
+    gap: var(--space-8);
     align-items: start;
   }
 
   @media (min-width: 768px) {
     .contact-grid--two-col {
       grid-template-columns: 46% 1fr;
-      gap: 48px;
+      gap: var(--space-12);
     }
   }
 
@@ -142,29 +142,29 @@ const hasAgency =
   .contact-details {
     display: flex;
     flex-direction: column;
-    gap: 22px;
+    gap: var(--space-6);
     max-width: 52ch;
   }
 
   .contact-intro {
     margin: 0;
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: var(--fs-base);
+    line-height: var(--lh-body);
     color: var(--body);
   }
 
   .contact-label {
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1);
     font-family: var(--font-body);
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--ink);
   }
 
   .contact-value,
   .contact-sub {
-    margin: 0 0 4px;
-    font-size: 15px;
+    margin: 0 0 var(--space-1);
+    font-size: var(--fs-base);
     color: var(--body);
   }
 
@@ -174,8 +174,8 @@ const hasAgency =
     padding: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 10px 20px;
-    font-size: 15px;
+    gap: var(--space-3) var(--space-6);
+    font-size: var(--fs-base);
   }
 
   .contact-notes:empty {

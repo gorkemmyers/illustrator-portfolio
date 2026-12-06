@@ -66,16 +66,16 @@ const logoSize = entry.data.logoSize;
 
 <style>
   .clients-section {
-    padding-top: 28px;
-    padding-bottom: 56px;
+    padding-top: var(--page-top);
+    padding-bottom: var(--space-14);
   }
 
   .clients-intro {
-    margin: 0 0 44px;
+    margin: 0 0 var(--space-12);
     max-width: 72ch;
     font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: var(--fs-base);
+    line-height: var(--lh-body);
     color: var(--body);
   }
 
@@ -85,11 +85,11 @@ const logoSize = entry.data.logoSize;
     padding: 0;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 36px 28px;
+    gap: var(--space-10) var(--space-8);
     align-items: center;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 768px) {
     .logo-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
@@ -98,7 +98,7 @@ const logoSize = entry.data.logoSize;
   @media (min-width: 1024px) {
     .logo-grid {
       grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 44px 36px;
+      gap: var(--space-12) var(--space-10);
     }
   }
 
@@ -129,7 +129,7 @@ const logoSize = entry.data.logoSize;
   }
 
   .clients-title {
-    margin-bottom: 28px;
+    margin-bottom: var(--space-8);
   }
 
   .clients-intro[data-align='center'] {
@@ -160,15 +160,15 @@ const logoSize = entry.data.logoSize;
 
   .client-text-name {
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     font-weight: 700;
     color: var(--ink);
     text-align: center;
-    line-height: 1.3;
+    line-height: var(--lh-snug);
   }
 
   .clients-notes {
-    margin-top: 40px;
+    margin-top: var(--space-10);
     max-width: 64ch;
   }
 

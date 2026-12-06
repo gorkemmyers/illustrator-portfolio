@@ -99,8 +99,8 @@
 
   .lightbox-counter {
     font-family: var(--font-body);
-    font-size: 13px;
-    color: rgba(255, 255, 255, 0.78);
+    font-size: var(--fs-sm);
+    color: rgba(255, 255, 255, 0.8);
   }
 
   .lightbox-btn {
@@ -109,7 +109,7 @@
     justify-content: center;
     width: 46px;
     height: 46px;
-    color: rgba(255, 255, 255, 0.85);
+    color: rgba(255, 255, 255, 0.8);
     font-size: 2rem;
     line-height: 1;
     transition:
@@ -145,7 +145,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.9rem;
+    gap: var(--space-4);
     pointer-events: auto;
   }
 
@@ -161,16 +161,16 @@
   .lightbox-caption {
     max-width: 68ch;
     text-align: center;
-    font-size: 0.92rem;
-    line-height: 1.5;
-    color: rgba(255, 255, 255, 0.82);
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
+    color: rgba(255, 255, 255, 0.8);
   }
 
   .lightbox-caption:empty {
     display: none;
   }
 
-  @media (max-width: 639px) {
+  @media (max-width: 767px) {
     .lightbox-nav {
       width: 38px;
       height: 38px;

@@ -96,12 +96,12 @@ function detectPlatform(label: string, url: string): string {
   .site-footer {
     background-color: var(--bg);
     min-height: 110px;
-    padding: 32px 24px 36px;
+    padding: var(--space-8) var(--space-6) var(--space-10);
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 14px;
+    gap: var(--space-4);
     text-align: center;
     margin-top: auto;
   }
@@ -111,7 +111,7 @@ function detectPlatform(label: string, url: string): string {
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 18px;
+    gap: var(--space-4);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -122,8 +122,8 @@ function detectPlatform(label: string, url: string): string {
     align-items: center;
     justify-content: center;
     color: var(--ink);
-    min-width: 24px;
-    min-height: 24px;
+    min-width: var(--tap-min);
+    min-height: var(--tap-min);
     transition: opacity 150ms ease;
   }
 
@@ -133,15 +133,15 @@ function detectPlatform(label: string, url: string): string {
 
   .social-text-fallback {
     font-family: var(--font-body);
-    font-size: 14px;
+    font-size: var(--fs-sm);
     color: var(--ink);
   }
 
   .footer-line {
     margin: 0;
     font-family: var(--font-body);
-    font-size: 15px;
-    line-height: 1.5;
+    font-size: var(--fs-base);
+    line-height: var(--lh-body);
     color: var(--body);
   }
 </style>

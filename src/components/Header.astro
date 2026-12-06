@@ -203,7 +203,7 @@ function isExternal(url: string): boolean {
     height: 54px;
     text-align: center;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--fs-base);
     font-weight: var(--font-display-weight);
     color: #ffffff;
     letter-spacing: normal;
@@ -213,7 +213,7 @@ function isExternal(url: string): boolean {
     width: 100%;
     background-color: var(--mobile-bar-bg);
     color: #ffffff;
-    padding: 8px 24px 24px;
+    padding: var(--space-2) var(--space-6) var(--space-6);
     text-align: center;
   }
 
@@ -235,9 +235,9 @@ function isExternal(url: string): boolean {
   .mobile-nav-link,
   .mobile-group-heading {
     display: block;
-    padding: 10px 0;
+    padding: var(--space-3) 0;
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--fs-base);
     font-weight: var(--font-display-weight);
     text-transform: uppercase;
     color: #ffffff;
@@ -245,27 +245,27 @@ function isExternal(url: string): boolean {
 
   .mobile-nav-link.is-active {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: var(--underline-offset);
   }
 
   .mobile-group-heading {
-    color: #b8b8b8;
-    font-size: 13px;
-    padding-bottom: 4px;
-    margin-top: 6px;
+    color: var(--on-dark-muted);
+    font-size: var(--fs-sm);
+    padding-bottom: var(--space-1);
+    margin-top: var(--space-2);
   }
 
   .mobile-sublink {
     display: block;
-    padding: 7px 0;
+    padding: var(--space-2) 0;
     font-family: var(--font-body);
-    font-size: 15px;
-    color: #f0f0f0;
+    font-size: var(--fs-base);
+    color: #ffffff;
   }
 
   .mobile-sublink.is-active {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: var(--underline-offset);
   }
 
   /* Header inner row */
@@ -273,7 +273,7 @@ function isExternal(url: string): boolean {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: var(--space-6);
   }
 
   .site-brand {
@@ -306,18 +306,18 @@ function isExternal(url: string): boolean {
   .brand-wordmark {
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: 24px;
-    line-height: 1.05;
+    font-size: var(--fs-lg);
+    line-height: var(--lh-tight);
     color: var(--ink);
     letter-spacing: normal;
   }
 
   .site-header[data-logo-size='small'] .brand-wordmark {
-    font-size: 19px;
+    font-size: var(--fs-md);
   }
 
   .site-header[data-logo-size='large'] .brand-wordmark {
-    font-size: 32px;
+    font-size: var(--fs-xl);
   }
 
   .desktop-nav {
@@ -333,21 +333,23 @@ function isExternal(url: string): boolean {
 
     .header-inner {
       min-height: 120px;
-      padding: 35px;
+      padding: var(--space-8);
       justify-content: flex-start;
-      align-items: center;
+      align-items: baseline;
+      flex-wrap: wrap;
+      align-content: center;
     }
 
     .desktop-nav {
       display: block;
-      margin-left: 60px;
+      margin-left: var(--space-16);
     }
 
     .site-header[data-menu-layout='centered'] .header-inner {
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      gap: 18px;
+      gap: var(--space-4);
     }
 
     .site-header[data-menu-layout='centered'] .desktop-nav {
@@ -371,7 +373,7 @@ function isExternal(url: string): boolean {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 10px 20px;
+    gap: var(--space-3) var(--space-6);
     list-style: none;
     margin: 0;
     padding: 0;
@@ -385,13 +387,13 @@ function isExternal(url: string): boolean {
     display: inline-block;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: 14.5px;
-    line-height: 1.2;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-snug);
     text-transform: uppercase;
     letter-spacing: normal;
     color: var(--ink);
-    padding-bottom: 3px;
-    border-bottom: 1.5px solid transparent;
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid transparent;
   }
 
   .nav-link:hover {
@@ -424,7 +426,7 @@ function isExternal(url: string): boolean {
     min-width: 145px;
     list-style: none;
     margin: 0;
-    padding: 8px 0;
+    padding: var(--space-2) 0;
     background-color: var(--bg);
     opacity: 0;
     visibility: hidden;
@@ -446,10 +448,10 @@ function isExternal(url: string): boolean {
 
   .dropdown-link {
     display: block;
-    padding: 5px 14px;
+    padding: var(--space-1) var(--space-4);
     font-family: var(--font-body);
-    font-size: 14px;
-    line-height: 1.5;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
     color: var(--body);
   }
 

@@ -22,28 +22,28 @@ const linkLabel = settings.notFoundLinkLabel || 'Back to Work';
 
 <style>
   .not-found {
-    padding-top: 32px;
-    padding-bottom: 72px;
+    padding-top: var(--page-top);
+    padding-bottom: var(--space-18);
   }
 
   .error-code {
-    margin: 0 0 8px;
+    margin: 0 0 var(--space-2);
     font-family: var(--font-display);
-    font-size: 64px;
+    font-size: var(--fs-4xl);
     line-height: 1;
     color: var(--ink);
   }
 
   .not-found-action {
-    margin-top: 24px;
+    margin-top: var(--space-6);
   }
 
   .back-home {
     font-family: var(--font-display);
-    font-size: 15px;
+    font-size: var(--fs-base);
     color: var(--ink);
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: var(--underline-offset);
   }
 
   .back-home:hover {

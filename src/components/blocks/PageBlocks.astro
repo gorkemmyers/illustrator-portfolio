@@ -133,8 +133,8 @@ const gapPx = { none: 0, thin: 8, normal: 20 } as const;
   .page-blocks {
     display: flex;
     flex-direction: column;
-    gap: 48px;
-    margin-top: 56px;
+    gap: var(--space-12);
+    margin-top: var(--space-14);
   }
 
   .block {
@@ -150,22 +150,22 @@ const gapPx = { none: 0, thin: 8, normal: 20 } as const;
   }
 
   .block-heading {
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-6);
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    line-height: 1.12;
+    line-height: var(--lh-tight);
     color: var(--ink);
   }
 
-  .block-heading.size-small { font-size: 20px; }
-  .block-heading.size-normal { font-size: 26px; }
-  .block-heading.size-large { font-size: 36px; }
-  .block-heading.size-xlarge { font-size: 44px; }
+  .block-heading.size-small { font-size: var(--fs-lg); }
+  .block-heading.size-normal { font-size: var(--fs-xl); }
+  .block-heading.size-large { font-size: var(--fs-2xl); }
+  .block-heading.size-xlarge { font-size: var(--fs-3xl); }
 
   @media (min-width: 768px) {
-    .block-heading.size-normal { font-size: 32px; }
-    .block-heading.size-large { font-size: 49px; }
-    .block-heading.size-xlarge { font-size: 72px; }
+    .block-heading.size-normal { font-size: var(--fs-2xl); }
+    .block-heading.size-large { font-size: var(--fs-3xl); }
+    .block-heading.size-xlarge { font-size: var(--fs-4xl); }
   }
 
   h2.block.block-heading {
@@ -230,8 +230,8 @@ const gapPx = { none: 0, thin: 8, normal: 20 } as const;
     align-items: center;
   }
 
-  .block-spacer.space-small { min-height: 8px; margin-block: -32px; }
-  .block-spacer.space-medium { min-height: 32px; margin-block: -16px; }
+  .block-spacer.space-small { min-height: 8px; margin-block: calc(var(--space-8) * -1); }
+  .block-spacer.space-medium { min-height: 32px; margin-block: calc(var(--space-4) * -1); }
   .block-spacer.space-large { min-height: 96px; }
 
   .spacer-line {
@@ -246,12 +246,15 @@ const gapPx = { none: 0, thin: 8, normal: 20 } as const;
     display: inline-block;
     font-family: var(--font-display);
     font-weight: var(--font-display-weight);
-    font-size: 15px;
+    font-size: var(--fs-base);
     color: var(--ink);
   }
 
   .btn-box {
-    padding: 12px 22px;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-min);
+    padding: var(--space-3) var(--space-6);
     border: 2px solid var(--ink);
     text-decoration: none;
     transition: background-color 160ms ease, color 160ms ease;
@@ -264,7 +267,7 @@ const gapPx = { none: 0, thin: 8, normal: 20 } as const;
 
   .btn-link {
     text-decoration: underline;
-    text-underline-offset: 4px;
+    text-underline-offset: var(--underline-offset);
     text-decoration-color: var(--accent);
   }
 </style>

@@ -89,7 +89,7 @@ const hasMedia = Boolean(image) || hasMediaSlot;
   .media-text {
     display: flex;
     flex-direction: column;
-    gap: 28px;
+    gap: var(--space-8);
   }
 
   .mt-figure {
@@ -140,7 +140,7 @@ const hasMedia = Boolean(image) || hasMediaSlot;
     .media-text[data-position='left'],
     .media-text[data-position='right'] {
       flex-direction: row;
-      gap: 48px;
+      gap: var(--space-12);
       align-items: flex-start;
     }
 

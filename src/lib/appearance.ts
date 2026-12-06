@@ -82,11 +82,11 @@ export function getResponsiveColumnMap(desktopCols: number): [number, number, nu
 export function getGridGapPx(gap: GridAppearanceSettings['gap']): number {
   switch (gap) {
     case 'thin':
-      return 6;
+      return 8;
     case 'normal':
       return 16;
     case 'wide':
-      return 28;
+      return 32;
     case 'none':
     default:
       return 0;
@@ -113,7 +113,7 @@ export function getProjectGapPx(gap: ProjectAppearanceSettings['galleryGap']): n
       return 48;
     case 'thin':
     default:
-      return 20;
+      return 24;
   }
 }
 

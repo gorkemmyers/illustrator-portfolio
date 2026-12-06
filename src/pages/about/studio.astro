@@ -111,18 +111,18 @@ const studioImages = await Promise.all(
 
 <style>
   .studio-page {
-    padding-top: 28px;
-    padding-bottom: 56px;
+    padding-top: var(--page-top);
+    padding-bottom: var(--space-14);
   }
 
   .studio-title {
-    margin-bottom: 28px;
+    margin-bottom: var(--space-8);
   }
 
   .studio-gallery {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-6);
   }
 
   @media (min-width: 768px) {
