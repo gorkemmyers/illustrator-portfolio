@@ -2361,6 +2361,44 @@ collections:
                     value: bold
                 hint: "Görsellerin sırayla belirmesi, görsele tıklayınca sayfaya akarak geçiş, ve üzerine gelince yakınlaşma. 'Kapalı' hepsini kapatır."
 
+          - label: Giriş Ekranı
+            name: splash
+            widget: object
+            collapsed: true
+            required: false
+            hint: "Siteye ana sayfadan girenlerin ilk gördüğü ekran. Tıklayınca, dokununca veya Enter'a basınca kalkar ve site açılır."
+            fields:
+              - label: Giriş ekranını göster
+                name: enabled
+                widget: boolean
+                default: false
+                required: false
+              - label: Büyük yazı
+                name: text
+                widget: string
+                required: false
+                hint: "Boş bırakırsan Site Adı yazılır."
+              - label: Küçük alt yazı
+                name: subtitle
+                widget: string
+                required: false
+                hint: "Büyük yazının altında durur (ör. Illustrator & Comic Artist). Boş bırakırsan görünmez."
+              - label: Giriş yazısı
+                name: enterLabel
+                widget: string
+                required: false
+                hint: "En altta duran küçük yazı. Boş bırakırsan 'Enter' yazılır."
+              - label: Ne zaman görünsün?
+                name: frequency
+                widget: select
+                default: session
+                required: false
+                options:
+                  - label: Her ziyarette bir kez (önerilen)
+                    value: session
+                  - label: Ana sayfa her açıldığında
+                    value: always
+
   # ---------------------------------------------------------------------------
   # 5. SİTE BİLGİLERİ
   # ---------------------------------------------------------------------------

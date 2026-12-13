@@ -37,6 +37,13 @@ export const DEFAULT_APPEARANCE: AppearanceData = {
     menuLayout: 'beside',
     motion: 'subtle',
   },
+  splash: {
+    enabled: false,
+    text: '',
+    subtitle: '',
+    enterLabel: '',
+    frequency: 'session',
+  },
 };
 
 export async function getAppearance(): Promise<AppearanceData> {
@@ -52,6 +59,7 @@ export async function getAppearance(): Promise<AppearanceData> {
     },
     project: { ...DEFAULT_APPEARANCE.project, ...raw.project },
     general: { ...DEFAULT_APPEARANCE.general, ...raw.general },
+    splash: { ...DEFAULT_APPEARANCE.splash, ...raw.splash },
   };
 }
 

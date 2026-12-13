@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProjectGrid from '../components/ProjectGrid.astro';
+import Splash from '../components/Splash.astro';
 import { getPublishedProjects, getSiteSettings, isProjectFeatured } from '../lib/content';
 import { getAppearance } from '../lib/appearance';
 
@@ -10,6 +11,7 @@ const featuredProjects = allProjects.filter((project) => isProjectFeatured(proje
 ---
 
 <BaseLayout description={settings.defaultSeoDescription}>
+  <Splash splash={appearance.splash} siteTitle={settings.siteTitle} />
   <h1 class="sr-only">{settings.siteTitle} — Work</h1>
   <ProjectGrid projects={featuredProjects} grid={appearance.home} />
 </BaseLayout>

@@ -514,6 +514,16 @@ const appearance = defineCollection({
         motion: z.enum(['off', 'subtle', 'bold']).catch('subtle').optional().default('subtle'),
       })
     ),
+    splash: z.preprocess(
+      (val) => (val === null || val === undefined || val === '' ? {} : val),
+      z.object({
+        enabled: z.boolean().optional().default(false),
+        text: optionalString,
+        subtitle: optionalString,
+        enterLabel: optionalString,
+        frequency: z.enum(['session', 'always']).catch('session').optional().default('session'),
+      })
+    ),
   }),
 });
 

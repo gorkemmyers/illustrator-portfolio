@@ -1,0 +1,180 @@
+---
+import type { AppearanceData } from '../lib/appearance';
+
+interface Props {
+  splash: AppearanceData['splash'];
+  siteTitle: string;
+}
+
+const { splash, siteTitle } = Astro.props;
+const text = splash.text?.trim() || siteTitle;
+const subtitle = splash.subtitle?.trim() || '';
+const enterLabel = splash.enterLabel?.trim() || 'Enter';
+const remember = splash.frequency !== 'always';
+---
+
+{
+  splash.enabled && (
+    <>
+      <button type="button" class="splash" data-splash data-remember={remember ? 'true' : 'false'} aria-label={`${enterLabel} — ${text}`}>
+        <span class="splash-inner">
+          <span class="splash-title">{text}</span>
+          {subtitle && <span class="splash-subtitle">{subtitle}</span>}
+        </span>
+        <span class="splash-enter">{enterLabel}</span>
+      </button>
+      <script is:inline>
+        (function () {
+          var el = document.querySelector('[data-splash]');
+          if (!el) return;
+          var seen = false;
+          try { seen = el.dataset.remember === 'true' && sessionStorage.getItem('splash-seen') === '1'; } catch (e) {}
+          if (seen) { el.remove(); return; }
+          document.documentElement.classList.add('splash-open');
+        })();
+      </script>
+      <noscript><style>{'.splash{display:none!important}'}</style></noscript>
+    </>
+  )
+}
+
+<script>
+  function initSplash() {
+    const el = document.querySelector<HTMLButtonElement>('[data-splash]');
+    if (!el || el.dataset.bound) return;
+    el.dataset.bound = '1';
+    let closing = false;
+
+    const close = () => {
+      if (closing) return;
+      closing = true;
+      if (el.dataset.remember === 'true') {
+        try { sessionStorage.setItem('splash-seen', '1'); } catch {}
+      }
+      const motion = document.documentElement.dataset.motion;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const finish = () => {
+        el.remove();
+        document.documentElement.classList.remove('splash-open');
+        document.removeEventListener('keydown', onKey);
+      };
+      if (motion === 'off' || reduce) { finish(); return; }
+      el.classList.add('is-leaving');
+      el.addEventListener('transitionend', finish, { once: true });
+      window.setTimeout(finish, 1200);
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        close();
+      }
+    };
+
+    el.addEventListener('click', close);
+    document.addEventListener('keydown', onKey);
+    el.focus({ preventScroll: true });
+  }
+
+  initSplash();
+  document.addEventListener('astro:page-load', initSplash);
+</script>
+
+<style>
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: var(--space-8) var(--page-pad-x-mobile);
+    border: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 800ms cubic-bezier(0.7, 0, 0.2, 1);
+    will-change: transform;
+  }
+
+  .splash:focus-visible {
+    outline: none;
+  }
+
+  .splash.is-leaving {
+    transform: translateY(-100%);
+  }
+
+  .splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .splash-title {
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: clamp(var(--fs-3xl), 11vw, 168px);
+    line-height: var(--lh-tight);
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .splash-subtitle {
+    font-size: var(--fs-md);
+    line-height: var(--lh-snug);
+    color: var(--body);
+  }
+
+  .splash-enter {
+    position: absolute;
+    left: 50%;
+    bottom: var(--space-12);
+    transform: translateX(-50%);
+    font-family: var(--font-display);
+    font-weight: var(--font-display-weight);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    animation: splash-pulse 2.4s ease-in-out infinite;
+  }
+
+  .splash-enter::after {
+    content: '';
+    display: block;
+    height: var(--line-thick);
+    margin-top: var(--space-1);
+    background: currentColor;
+  }
+
+  @keyframes splash-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.35; }
+  }
+
+  @media (min-width: 768px) {
+    .splash {
+      padding: var(--space-8) var(--page-pad-x);
+    }
+    .splash-subtitle {
+      font-size: var(--fs-lg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .splash { transition: none; }
+    .splash-enter { animation: none; }
+  }
+
+  :global(html.splash-open),
+  :global(html.splash-open body) {
+    overflow: hidden;
+  }
+</style>

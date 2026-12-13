@@ -29,3 +29,9 @@ general:
   logoSize: medium
   menuLayout: beside
   motion: subtle
+splash:
+  enabled: true
+  text: ''
+  subtitle: ''
+  enterLabel: Enter
+  frequency: session
